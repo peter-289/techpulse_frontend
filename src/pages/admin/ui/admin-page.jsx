@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './admin-page.css';
 import FeedbackMessage from '@/shared/ui/feedback-message/feedback-message';
 import { Pill } from './admin-utils';
@@ -10,13 +10,15 @@ import OverviewSection from './sections/overview-section';
 import UsersSection from './sections/users-section';
 import SoftwareSection from './sections/software-section';
 import LogsSection from './sections/logs-section';
-import AnalyticsSection from './sections/analytics-section';
+const AnalyticsSection = lazy(() => import('./sections/analytics-section'));
 import useDebounce from '@/shared/lib/use-debounce';
 import { useAdminDashboardData } from '@/entities/admin/api/admin-dashboard.queries';
 import { useThemeStore } from '@/shared/store/theme-store';
 import { useSessionStore } from '@/processes/auth/model/session-store';
 import { toDate } from './admin-utils';
 import CategoriesSection from './sections/categories-section';
+import HealthSection from './sections/health-section';
+import SecuritySection from './sections/security-section';
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Dashboard Overview' },
@@ -34,6 +36,7 @@ const NAV_ITEMS = [
 const USER_PAGE_SIZE = 8;
 const SOFTWARE_PAGE_SIZE = 8;
 const LOG_PAGE_SIZE = 10;
+const SECTION_META = Object.fromEntries(NAV_ITEMS.map((item) => [item.id, item]));
 
 function downloadBlob(filename, content, mime) {
   const blob = new Blob([content], { type: mime });
@@ -48,10 +51,11 @@ function downloadBlob(filename, content, mime) {
 }
 
 export default function AdminPage() {
+  const location = useLocation();
   const navigate = useNavigate();
   const user = useSessionStore((s) => s.user);
   const theme = useThemeStore((s) => s.theme);
-  const [activeSection, setActiveSection] = useState('overview');
+  const activeSection = location.hash.slice(1) || 'overview';
   const [searchInput, setSearchInput] = useState('');
   const [confirm, setConfirm] = useState(null);
   const [dateRange, setDateRange] = useState('30d');
@@ -67,6 +71,10 @@ export default function AdminPage() {
   const [softwareBulkAction, setSoftwareBulkAction] = useState('');
 
   const search = useDebounce(searchInput, 320);
+
+  const selectSection = (section) => {
+    navigate(`${location.pathname}${location.search}#${section}`);
+  };
 
   const {
     loading,
@@ -123,6 +131,7 @@ export default function AdminPage() {
   const logsPageRows = logs.slice((logPage - 1) * LOG_PAGE_SIZE, logPage * LOG_PAGE_SIZE);
 
   const unread = notifications.filter((n) => n.unread).length;
+  const currentSection = SECTION_META[activeSection] || SECTION_META.overview;
   const metrics = [
     { label: 'Total Users', value: summary?.total_users ?? 'Unavailable', series: series.users },
     { label: 'Verified Users', value: summary?.verified_users ?? 'Unavailable', series: series.sessions },
@@ -274,9 +283,7 @@ export default function AdminPage() {
 
   const applyUserBulkAction = () => {
     if (!userBulkAction || selectedUserIds.size === 0) return;
-    if (userBulkAction === 'warn') {
-      setFeedback({ variant: 'info', title: 'Bulk notification sent', message: `Warnings sent to ${selectedUserIds.size} users.` });
-    } else if (userBulkAction === 'suspend') {
+    if (userBulkAction === 'suspend') {
       selectedUserIds.forEach((id) => updateUser(id, 'Suspended'));
     } else if (userBulkAction === 'activate') {
       selectedUserIds.forEach((id) => updateUser(id, 'Active'));
@@ -306,7 +313,7 @@ export default function AdminPage() {
             <h2>Admin Access Required</h2>
             <p>This dashboard is restricted to administrator accounts.</p>
             <div className="adm-actions">
-              <button type="button" onClick={() => navigate('/workspace/overview')}>Back to Workspace</button>
+              <a className="adm-notify-btn adm-link-button" href="/workspace/overview">Back to Workspace</a>
             </div>
           </section>
         </div>
@@ -318,35 +325,22 @@ export default function AdminPage() {
     <div className={`adm-root adm-theme-${theme}`}>
       <a className="adm-skip" href="#adm-main">Skip to content</a>
       <div className="adm-content-wrap" id="adm-main">
-        <nav className="adm-tabs" aria-label="Admin sections">
-          {NAV_ITEMS.map((item) => (
-            <button
-              type="button"
-              key={item.id}
-              className={`adm-nav-item ${activeSection === item.id ? 'active' : ''}`}
-              aria-current={activeSection === item.id ? 'page' : undefined}
-              onClick={() => setActiveSection(item.id)}
-            >
-              <span className="adm-nav-bullet" aria-hidden="true" />
-              <span>{item.label}</span>
-            </button>
-          ))}
-        </nav>
-
         <AdminHeader
+          title={currentSection.label}
+          description={currentSection.id === 'overview' ? 'A focused view of platform activity, operational health, and work requiring attention.' : `Manage and review ${currentSection.label.toLowerCase()} from one workspace.`}
           isSuperAdmin={isSuperAdmin}
           unread={unread}
           lastSyncAt={lastSyncAt}
           search={searchInput}
           onSearchChange={setSearchInput}
-          onOpenAlerts={() => setActiveSection('notifications')}
+          onOpenAlerts={() => selectSection('notifications')}
         />
 
           {feedback && <FeedbackMessage {...feedback} onClose={() => setFeedback(null)} />}
           {loading && <SkeletonDashboard />}
 
           {!loading && activeSection === 'overview' && (
-            <OverviewSection metrics={metrics} permissions={permissions} series={series} logs={logs} health={summary?.health} scans={summary?.scans} />
+            <OverviewSection metrics={metrics} permissions={permissions} logs={logs} health={summary?.health} />
           )}
 
           {!loading && activeSection === 'users' && (
@@ -371,11 +365,12 @@ export default function AdminPage() {
               assignUserRole={assignUserRole}
               updateUser={updateUser}
               setConfirm={setConfirm}
-              setFeedback={setFeedback}
             />
           )}
 
           {!loading && activeSection === 'categories' && <CategoriesSection />}
+          {!loading && activeSection === 'health' && <HealthSection health={summary?.health} />}
+          {!loading && activeSection === 'security' && <SecuritySection notifications={notifications} />}
 
           {!loading && activeSection === 'software' && (
             <SoftwareSection
@@ -398,14 +393,16 @@ export default function AdminPage() {
           )}
 
           {!loading && activeSection === 'analytics' && (
-            <AnalyticsSection
-              dateRange={dateRange}
-              setDateRange={setDateRange}
-              exportCsv={exportCsv}
-              exportPdf={exportPdf}
-              series={series}
-              topSoftware={topSoftware}
-            />
+                <Suspense fallback={<section className="adm-panel" aria-label="Loading analytics"><div className="adm-skeleton adm-skeleton-title" /><div className="adm-skeleton adm-skeleton-line" /></section>}>
+                  <AnalyticsSection
+                    dateRange={dateRange}
+                    setDateRange={setDateRange}
+                    exportCsv={exportCsv}
+                    exportPdf={exportPdf}
+                    series={series}
+                    topSoftware={topSoftware}
+                  />
+                </Suspense>
           )}
 
           {!loading && activeSection === 'logs' && (
@@ -441,7 +438,7 @@ export default function AdminPage() {
                   </tbody>
                 </table>
               </div>
-              <p className="adm-empty-state" aria-label="No domain events found">
+              <div className="adm-empty-state" aria-label="No domain events found">
                 <span className="wsp-empty-state-icon" aria-hidden="true">
                   <Layers3 size={18} />
                 </span>
@@ -450,7 +447,7 @@ export default function AdminPage() {
                   Domain events will appear here when available. Use the audit logs section
                   for recent activity and security alerts for incident tracking.
                 </p>
-              </p>
+              </div>
             </section>
           )}
 

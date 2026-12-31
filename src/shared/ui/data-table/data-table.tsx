@@ -25,7 +25,7 @@ export function DataTable<Row extends { id: string | number }>({
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column.key} className={column.className}>
+              <th key={column.key} className={column.className} scope="col">
                 {column.header}
               </th>
             ))}

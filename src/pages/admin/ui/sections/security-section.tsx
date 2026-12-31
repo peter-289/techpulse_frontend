@@ -1,0 +1,3 @@
+export default function SecuritySection({ notifications }: { notifications: Array<{ id: string | number; title: string; message: string; severity: string; time: string }> }) {
+  return <section className="adm-panel"><div className="adm-section-head"><div><p className="adm-eyebrow">Security</p><h2>Security monitoring</h2></div><span className="adm-pill info">{notifications.length} alerts</span></div>{notifications.length ? <div className="adm-notifications">{notifications.map((item) => <article key={item.id}><div className="adm-section-head"><h3>{item.title}</h3><span className="adm-pill warning">{item.severity}</span></div><p>{item.message}</p><small>{item.time}</small></article>)}</div> : <p className="adm-empty-state">No security alerts found.</p>}</section>;
+}

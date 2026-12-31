@@ -22,7 +22,6 @@ export default function UsersSection({
   assignUserRole,
   updateUser,
   setConfirm,
-  setFeedback,
 }) {
   return (
     <section className="adm-panel">
@@ -78,7 +77,6 @@ export default function UsersSection({
                 <td>
                   <div className="adm-actions">
                     <button type="button" onClick={() => setSelectedUser(u)}>View</button>
-                    <button type="button" onClick={() => setFeedback({ variant: 'info', title: 'Notification sent', message: `Warning sent to ${u.email}.` })}>Warn</button>
                     <select
                       value={u.role}
                       aria-label={`Assign role for ${u.name}`}

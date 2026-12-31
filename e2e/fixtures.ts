@@ -133,7 +133,12 @@ export async function installApiMocks(
     }
     if (method === 'GET' && path === '/api/v1/software-management') return json(softwareList);
     if (method === 'GET' && path === '/api/v1/software-management/artifacts') return json([]);
-    if (method === 'GET' && path === '/api/v1/security/scans') return json([]);
+    if (method === 'GET' && path === '/api/v1/security/scans') {
+      return json({ items: [], total: 0, limit: 50, offset: 0, bucket: null });
+    }
+    if (method === 'GET' && path === '/api/v1/security/summary') {
+      return json({ total: 0, needs_action: 0, in_progress: 0, passed: 0 });
+    }
     if (method === 'GET' && path === '/api/v1/analytics') return json({});
     if (method === 'GET' && /^\/api\/v1\/software-management\/[^/]+$/.test(path)) {
       const id = path.split('/').pop();

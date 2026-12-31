@@ -1,15 +1,32 @@
-import { RefreshCw, ShieldAlert, ShieldCheck, Shield } from 'lucide-react';
-import { useSecurityScans, useSecuritySummary } from '@/entities/security/api/security.queries';
-import { useRescanArtifact } from '@/entities/security/api/security.mutations';
-import { Badge } from '@/shared/ui/badge/badge';
-import { Button, EmptyState, ErrorState, LoadingState } from '@/shared/ui';
+import { Check, ChevronDown, Copy, LifeBuoy, ShieldCheck } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { ROUTE_PATHS } from '@/app/router/route-paths';
 import {
-  SectionCard,
-  SectionNote,
-  SectionPageHeader,
-  StatCard,
-  StatGrid,
-} from './section-page';
+  useSecurityScans,
+  useSecuritySummary,
+  type SecuritySummary,
+} from '@/entities/security/api/security.queries';
+import {
+  SECURITY_BUCKET_CHIPS,
+  SECURITY_DISPLAY_META,
+  type SecurityBucket,
+  type SecurityScan,
+} from '@/entities/security/model/security.schema';
+import { Badge } from '@/shared/ui/badge/badge';
+import { EmptyState, ErrorState, LoadingState } from '@/shared/ui';
+import { Segmented } from '@/shared/ui/segmented/segmented';
+import { useUiStore } from '@/shared/store/ui-store';
+import { SectionCard, SectionNote, SectionPageHeader } from './section-page';
+
+/** The chip filter: one of the three buckets, or ``''`` for "show all". */
+type BucketFilter = SecurityBucket | '';
+
+const BUCKET_COUNT_KEYS: Record<SecurityBucket, 'needsAction' | 'inProgress' | 'passed'> = {
+  needs_action: 'needsAction',
+  in_progress: 'inProgress',
+  passed: 'passed',
+};
 
 function relativeTime(value: string) {
   if (!value) return '—';
@@ -24,90 +41,295 @@ function relativeTime(value: string) {
   return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
 
-export function SecurityPage() {
-  const query = useSecurityScans();
-  const summaryQuery = useSecuritySummary();
-  const rescan = useRescanArtifact();
-  const scans = query.data ?? [];
-  const summary = summaryQuery.data;
+function absoluteTime(value: string | null) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
 
-  const threats = summary?.threats ?? 0;
-  const pending = summary?.pending ?? 0;
-  const clean = summary?.clean ?? 0;
-  const totalScans = summary?.total_scans ?? 0;
-  const passRate = totalScans ? ((clean / totalScans) * 100).toFixed(1) : '—';
+function formatSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  const units = ['KB', 'MB', 'GB'];
+  let value = bytes / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value.toFixed(1)} ${units[unit]}`;
+}
+
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  return (
+    <button
+      type="button"
+      className="sec-copy"
+      aria-label={label}
+      title={label}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          setCopied(true);
+        } catch {
+          setCopied(false);
+        }
+      }}
+    >
+      {copied ? (
+        <Check size={13} aria-hidden="true" />
+      ) : (
+        <Copy size={13} aria-hidden="true" />
+      )}
+      <span className="sr-only">{copied ? 'Copied' : label}</span>
+    </button>
+  );
+}
+
+function NextStep({
+  scan,
+  onContactSupport,
+}: {
+  scan: SecurityScan;
+  onContactSupport: () => void;
+}) {
+  if (scan.nextAction === 'upload_fixed_version') {
+    return (
+      <Link className="sec-next" to={ROUTE_PATHS.workspaceUploadVersion}>
+        Upload a fixed version
+      </Link>
+    );
+  }
+  if (scan.nextAction === 'contact_support') {
+    return (
+      <button type="button" className="sec-next" onClick={onContactSupport}>
+        <LifeBuoy size={13} aria-hidden="true" />
+        Contact support
+      </button>
+    );
+  }
+  return <span className="sec-cell-muted">—</span>;
+}
+
+function Detail({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="sec-detail">
+      <span className="sec-detail-label">{label}</span>
+      <span className="sec-detail-value">{children}</span>
+    </div>
+  );
+}
+
+function ScanRow({
+  scan,
+  expanded,
+  onToggle,
+  onContactSupport,
+}: {
+  scan: SecurityScan;
+  expanded: boolean;
+  onToggle: () => void;
+  onContactSupport: () => void;
+}) {
+  const meta = SECURITY_DISPLAY_META[scan.displayState];
+  // The support reference: the scan job while one exists, the artifact once
+  // the job is gone. Either way it is the string support asks for first.
+  const supportReference = scan.scanJobId ?? scan.artifactId;
+
+  return (
+    <div className="sec-row">
+      <div className="sec-row-main">
+        <button
+          type="button"
+          className="sec-row-file"
+          aria-expanded={expanded}
+          onClick={onToggle}
+          data-label="File"
+        >
+          <ChevronDown
+            size={14}
+            className={expanded ? 'is-open' : undefined}
+            aria-hidden="true"
+          />
+          <span className="sec-mono sec-row-name" title={scan.fileName}>
+            {scan.fileName}
+          </span>
+        </button>
+        <span className="sec-cell" data-label="Software & version">
+          <span className="sec-cell-name">{scan.softwareName}</span>
+          <span className="sec-mono sec-cell-muted">{scan.version}</span>
+        </span>
+        <span data-label="Status">
+          <Badge variant={meta.tone}>{meta.label}</Badge>
+        </span>
+        <span
+          className="sec-cell-muted"
+          data-label="Last activity"
+          title={absoluteTime(scan.lastActivityAt)}
+        >
+          {relativeTime(scan.lastActivityAt)}
+        </span>
+        <span className="sec-row-action" data-label="Next step">
+          <NextStep scan={scan} onContactSupport={onContactSupport} />
+        </span>
+      </div>
+      {expanded && (
+        <div className="sec-row-details">
+          <Detail label="SHA-256">
+            <code className="sec-mono">{scan.sha256}</code>
+            <CopyButton value={scan.sha256} label="Copy SHA-256" />
+          </Detail>
+          <Detail label="Size">{formatSize(scan.sizeBytes)}</Detail>
+          <Detail label="Uploaded">{absoluteTime(scan.uploadedAt)}</Detail>
+          <Detail label="Scan completed">
+            {absoluteTime(scan.scanCompletedAt)}
+          </Detail>
+          <Detail label="Support reference">
+            <code className="sec-mono">{supportReference}</code>
+            <CopyButton
+              value={supportReference}
+              label="Copy support reference"
+            />
+          </Detail>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SecurityPage() {
+  const [bucket, setBucket] = useState<SecurityBucket | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const scansQuery = useSecurityScans({ bucket });
+  const summaryQuery = useSecuritySummary();
+  const setHelpCentreOpen = useUiStore((state) => state.setHelpCentreOpen);
+
+  const items = scansQuery.data?.items ?? [];
+  const summary: SecuritySummary | undefined = summaryQuery.data;
+
+  const contactSupport = () => setHelpCentreOpen(true);
 
   return (
     <div className="sec-page">
       <SectionPageHeader
         eyebrow="Assurance · Security"
         title="Security Center"
-        description="Malware scanning, signature analysis and runtime verification for every artifact in flight."
+        description="Scan outcomes for every artifact you own, and what to do next."
       />
 
-      <StatGrid>
-        <StatCard label="Pass rate" value={totalScans ? `${passRate}%` : '—'} helper={`${totalScans} scans analysed`} tone="success" />
-        <StatCard label="Threats blocked" value={threats} helper="Quarantined, never shipped" tone="danger" />
-        <StatCard label="Scans" value={totalScans} helper="Across every version" />
-        <StatCard label="Quarantine" value={pending} helper="Held for investigation" tone="warning" />
-      </StatGrid>
-
-      <SectionNote icon={<ShieldCheck size={16} />}>
-        <p>
-          <strong>Scan-on-upload is automatic.</strong> No release progresses out of the review stage
-          until every artifact matches a known-clean signature set. Blocked files are listed in the{' '}
-          <strong>Artifact Explorer</strong> with a &ldquo;Blocked&rdquo; state.
-        </p>
-      </SectionNote>
+      {summaryQuery.isLoading ? (
+        <LoadingState label="Loading scan summary…" />
+      ) : summaryQuery.isError || !summary ? (
+        // A failed request must never show zeros: the chips are the counts,
+        // and an error state says so instead of rendering 0/0/0.
+        <ErrorState
+          title="Summary unavailable"
+          message="We could not load the scan summary."
+          onRetry={() => summaryQuery.refetch()}
+        />
+      ) : (
+        <Segmented<BucketFilter>
+          className="sec-pills"
+          buttonClassName="tp-btn tp-btn-sm tp-btn-ghost"
+          ariaLabel="Filter scan records by status"
+          value={bucket ?? ''}
+          onChange={(value) => {
+            // Clicking the active chip clears the filter; clicking another
+            // selects it. ``''`` is the "nothing selected" value the Segmented
+            // holds while no bucket is chosen.
+            if (!value || value === bucket) {
+              setBucket(null);
+              return;
+            }
+            setBucket(value);
+          }}
+          options={SECURITY_BUCKET_CHIPS.map((chip) => ({
+            value: chip.value,
+            label: (
+              <span className="sec-chip">
+                {chip.label}
+                <span className="sec-chip-count">
+                  {summary[BUCKET_COUNT_KEYS[chip.value]]}
+                </span>
+              </span>
+            ),
+          }))}
+        />
+      )}
 
       <SectionCard
-        title="Recent scans"
-        subtitle="Latest analysis results across your catalog"
-        actions={<Badge variant="info">{totalScans} results</Badge>}
+        title="Scan records"
+        subtitle="Needs action first, then in progress, then passed"
+        actions={
+          scansQuery.data ? (
+            <Badge variant="info">{scansQuery.data.total} results</Badge>
+          ) : undefined
+        }
       >
-        {query.isLoading ? (
-          <LoadingState label="Loading scan results…" />
-        ) : query.isError ? (
-          <ErrorState message="We could not load security scans." onRetry={() => query.refetch()} />
-        ) : scans.length === 0 ? (
-          <EmptyState title="No scans yet" message="Scan results appear here after your first upload." />
+        {scansQuery.isLoading ? (
+          <LoadingState label="Loading scan records…" />
+        ) : scansQuery.isError ? (
+          <ErrorState
+            message="We could not load security scans."
+            onRetry={() => scansQuery.refetch()}
+          />
+        ) : items.length === 0 ? (
+          bucket ? (
+            <EmptyState
+              title="Nothing in this bucket"
+              message="Try another filter, or upload a new version to scan."
+            />
+          ) : (
+            <EmptyState
+              title="No scans yet"
+              message="Scan results appear here after your first upload."
+            />
+          )
         ) : (
-          <div className="sec-timeline">
-            {scans.map((scan) => {
-              const threat = scan.result === 'threat';
-              return (
-                <div className="sec-timeline-item" key={scan.id}>
-                  <span
-                    className={`sec-timeline-dot ${threat ? 'warning' : 'success'}`}
-                    aria-hidden="true"
-                  >
-                    {threat ? <ShieldAlert size={15} /> : <ShieldCheck size={15} />}
-                  </span>
-                  <div>
-                    <p className="sec-timeline-title sec-mono">{scan.file}</p>
-                    <p className="sec-timeline-meta">
-                      {scan.engine} · {relativeTime(scan.createdAt)}
-                      {scan.quarantineReason ? ` · ${scan.quarantineReason}` : ''}
-                    </p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    disabled={!scan.artifactId || rescan.isPending}
-                    onClick={() => rescan.mutate(scan.artifactId)}
-                  >
-                    <RefreshCw size={14} /> Rescan
-                  </Button>
-                </div>
-              );
-            })}
+          <div className="sec-list">
+            <div className="sec-list-head">
+              <span>File</span>
+              <span>Software &amp; version</span>
+              <span>Status</span>
+              <span>Last activity</span>
+              <span>Next step</span>
+            </div>
+            {items.map((scan) => (
+              <ScanRow
+                key={scan.artifactId}
+                scan={scan}
+                expanded={expandedId === scan.artifactId}
+                onToggle={() =>
+                  setExpandedId(expandedId === scan.artifactId ? null : scan.artifactId)
+                }
+                onContactSupport={contactSupport}
+              />
+            ))}
           </div>
         )}
       </SectionCard>
 
-      <SectionNote icon={<Shield size={16} />}>
+      <SectionNote icon={<ShieldCheck size={16} />}>
         <p>
-          <strong>Going deeper.</strong> Runtime sandboxing, supply-chain attestation and SBOM export
-          are available on the Enterprise plan. Manage your plan from <strong>Settings</strong>.
+          Passed and published artifacts need nothing from you. A rejected
+          artifact can be replaced by uploading a fixed version; blocked,
+          failed and unavailable states are best resolved with{' '}
+          <strong>support</strong>, who can pull the scan record behind the
+          reference shown on each row.
         </p>
       </SectionNote>
     </div>

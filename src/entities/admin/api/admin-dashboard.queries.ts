@@ -25,8 +25,9 @@ function categorizeEventType(eventType: string): string {
 }
 
 async function fetchAdminDashboard() {
-  const [o, u, p, a, ev] = await Promise.all([
-    api.get('/api/v1/admin/overview', { params: { days: 30 } }),
+  const overviewRequest = api.get('/api/v1/admin/overview', { params: { days: 30 } }).catch(() => null);
+  const [o, u, p, s, a, ev] = await Promise.all([
+    overviewRequest,
     api.get('/api/v1/admin/users', { params: { limit: 30 } }),
     api.get('/api/v1/admin/software/packages', { params: { limit: 30 } }),
     api.get('/api/v1/admin/software/summary'),
@@ -69,7 +70,7 @@ async function fetchAdminDashboard() {
     time: item.created_at || new Date().toISOString(),
   }));
 
-const eventRows = ev.data?.items || [];
+  const eventRows = ev.data?.items || [];
   const logs = eventRows.map((item: any) => ({
     id: item.id,
     type: item.event_type || 'Audit event',
@@ -107,7 +108,7 @@ const eventRows = ev.data?.items || [];
     sessions: sessionsDaily,
   };
 
-  return { users, software, summary: o.data || null, notifications, logs, series, lastSyncAt: new Date().toISOString() };
+  return { users, software, summary: o?.data || s.data || null, notifications, logs, series, lastSyncAt: new Date().toISOString() };
 }
 
 export function useAdminDashboardData() {

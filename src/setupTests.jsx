@@ -8,7 +8,7 @@ import { server } from './mocks/server';
 import { httpClient } from './shared/api/http-client';
 
 httpClient.defaults.baseURL = 'http://localhost:3000';
-httpClient.defaults.adapter = 'fetch';
+// adapter left to axios default (xhr in jsdom) for msw interception
 
 if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = class {

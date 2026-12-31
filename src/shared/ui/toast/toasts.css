@@ -1,28 +1,25 @@
 .toast-container {
   position: fixed;
-  top: 1rem;
+  bottom: 1rem;
   right: 1rem;
-  z-index: 1000;
+  z-index: 60;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  max-width: 420px;
+  gap: 0.5rem;
+  max-width: 360px;
   pointer-events: none;
 }
 
 .toast {
   position: relative;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.96);
-  color: var(--lp-text);
-  border: 1px solid rgba(37, 99, 235, 0.12);
-  border-radius: var(--radius-lg, 12px);
-  padding: 0.875rem 1rem 0.875rem 1.1rem;
-  box-shadow: var(--shadow-md, 0 18px 42px rgba(15, 23, 42, 0.09));
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
   pointer-events: auto;
-  animation: toast-in 220ms ease-out;
+  animation: toast-in 150ms ease-out;
 }
 
 .toast::before {
@@ -30,38 +27,41 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 3px;
-  background: var(--lp-primary);
+  background: var(--admin-primary);
 }
 
 .toast--default::before {
-  background: var(--lp-primary);
+  background: var(--admin-primary);
 }
 
 .toast--success::before,
 .toast--success {
-  border-color: rgba(22, 163, 74, 0.35);
+  border-color: var(--admin-success);
+  background: var(--admin-success-bg);
 }
 
 .toast--success::before {
-  background: var(--lp-success);
+  background: var(--admin-success);
 }
 
 .toast--warning::before,
 .toast--warning {
-  border-color: rgba(217, 119, 6, 0.35);
+  border-color: var(--admin-warning);
+  background: var(--admin-warning-bg);
 }
 
 .toast--warning::before {
-  background: var(--lp-warning);
+  background: var(--admin-warning);
 }
 
 .toast--destructive::before,
 .toast--destructive {
-  border-color: rgba(220, 38, 38, 0.35);
+  border-color: var(--admin-danger);
+  background: var(--admin-danger-bg);
 }
 
 .toast--destructive::before {
-  background: var(--lp-danger);
+  background: var(--admin-danger);
 }
 
 .toast__title {
@@ -72,17 +72,17 @@
 .toast__description {
   margin-top: 0.25rem;
   font-size: 0.875rem;
-  color: var(--lp-muted);
+  color: var(--admin-text-secondary);
 }
 
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(-8px) scale(0.98);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 

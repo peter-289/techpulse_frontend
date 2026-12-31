@@ -10,3 +10,4 @@ export { Textarea } from './textarea/textarea';
 export { LoadingState } from './state/loading-state';
 export { ErrorState } from './state/error-state';
 export { EmptyState } from './state/empty-state';
+export { StatusBadge, statusMap } from './status-badge/status-badge';

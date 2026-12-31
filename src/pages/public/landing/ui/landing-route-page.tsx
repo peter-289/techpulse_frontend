@@ -1,442 +1,56 @@
-import { Button, Card } from '../../../../shared/ui';
-import '@/pages/public/landing/ui/landing.css';
+import { Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { ROUTE_PATHS } from '@/app/router/route-paths';
+import { MarketingFooter, MarketingHeader } from '@/components/marketing/marketing-header';
+import { SampleReport } from '@/components/marketing/sample-report';
 
-type Props = {
-  onRegister: () => void;
-  onLogin: () => void;
-};
-
-const capabilities = [
-  {
-    title: 'Artifact Intelligence',
-    items: ['Metadata inspection', 'Hashing', 'Format identification', 'Integrity signals'],
-  },
-  {
-    title: 'Security Analysis',
-    items: ['Malware scanning', 'Signature review', 'Certificate information', 'Suspicious findings'],
-  },
-  {
-    title: 'Automation',
-    items: ['REST API', 'CI/CD integration', 'Machine-readable results', 'Verification workflows'],
-  },
-];
+type Props = { onRegister: () => void; onLogin: () => void };
 
 const steps = [
-  {
-    index: '01',
-    title: 'Upload',
-    copy: 'Submit an artifact for inspection and capture its metadata, hash, and size.',
-  },
-  {
-    index: '02',
-    title: 'Analyze',
-    copy: 'Evaluate the artifact for integrity signals, malware findings, and certificate details.',
-  },
-  {
-    index: '03',
-    title: 'Verify',
-    copy: 'Review structured results so your team can decide what is safe to ship or deploy.',
-  },
-  {
-    index: '04',
-    title: 'Integrate',
-    copy: 'Connect verification into release tooling and automated deployment pipelines.',
-  },
+  ['01', 'Submit', 'A vendor provides software metadata and uploads a package through the existing workspace flow.'],
+  ['02', 'Analyze', 'Techpulse runs the configured software verification workflow and records its result.'],
+  ['03', 'Review', 'The platform records the available verification result and release information.'],
+  ['04', 'Deliver', 'Buyers purchase available software and access downloads through the authenticated workspace.'],
 ];
 
-const useCases = [
-  'Before deployment',
-  'Before distribution',
-  'In CI/CD',
-  'For third-party software review',
+const faqs = [
+  ['Does a Safe verdict mean the software is harmless?', 'No. It describes what the configured analysis observed. Keep your normal security practices in place.'],
+  ['How long does analysis take?', 'The timing depends on the package and the configured verification workflow. Exact service timing is not currently published.'],
+  ['How are payments processed?', 'Purchases use the marketplace payment flow configured for the Techpulse deployment.'],
+  ['How do I download software I have bought?', 'Sign in and use the authenticated workspace flow associated with your purchase.'],
+  ['Can I get a refund?', 'Refund terms depend on the marketplace policy and are not currently published here.'],
 ];
 
-function Navbar({ onLogin, onRegister }: Props) {
-  return (
-    <header className="lp-nav">
-      <div className="lp-container lp-nav-inner">
-        <button className="lp-brand" type="button" aria-label="Tech Pulse home">
-          <span className="lp-brand-mark" aria-hidden="true">TP</span>
-          <span className="lp-brand-copy">
-            <strong>Tech Pulse</strong>
-            <span>Software verification platform</span>
-          </span>
-        </button>
-
-        <nav className="lp-nav-links" aria-label="Primary">
-          <a href="#product">Product</a>
-          <a href="#how-it-works">How it works</a>
-          <a href="#developers">Developers</a>
-          <a href="#documentation">Documentation</a>
-        </nav>
-
-        <div className="lp-nav-actions">
-          <Button className="lp-ghost-button" variant="ghost" onClick={onLogin}>
-            Sign In
-          </Button>
-          <Button className="lp-primary-button" onClick={onRegister}>
-            Get Started
-          </Button>
-        </div>
-      </div>
-    </header>
-  );
+function SectionTitle({ eyebrow, title, copy }: { eyebrow: string; title: string; copy: string }) {
+  return <div className="max-w-xl"><p className="text-xs font-medium uppercase tracking-wider text-admin-primary">{eyebrow}</p><h2 className="mt-3 text-3xl font-semibold leading-10 tracking-tight text-admin-text sm:text-4xl">{title}</h2><p className="mt-4 text-base leading-6 text-admin-text-secondary">{copy}</p></div>;
 }
 
-function SectionHeader({ eyebrow, title, description }: { eyebrow?: string; title: string; description?: string }) {
-  return (
-    <div className="lp-section-header">
-      {eyebrow ? <p className="lp-eyebrow">{eyebrow}</p> : null}
-      <h2>{title}</h2>
-      {description ? <p>{description}</p> : null}
-    </div>
-  );
-}
-
-function HeroProductPreview() {
-  return (
-    <Card className="lp-preview-card" aria-label="Product preview">
-      <div className="lp-preview-top">
-        <div>
-          <span className="lp-status lp-status-good">Verified</span>
-          <h3>artifact-linux-x64.tar.gz</h3>
-        </div>
-        <span className="lp-preview-meta">Example verification report</span>
-      </div>
-
-      <dl className="lp-preview-grid">
-        <div>
-          <dt>Version</dt>
-          <dd>1.0.0</dd>
-        </div>
-        <div>
-          <dt>SHA-256</dt>
-          <dd>7d8c...91af</dd>
-        </div>
-        <div>
-          <dt>File type</dt>
-          <dd>Tar archive</dd>
-        </div>
-        <div>
-          <dt>Size</dt>
-          <dd>18.4 MB</dd>
-        </div>
-      </dl>
-
-      <div className="lp-preview-panel">
-        <div className="lp-preview-panel-head">
-          <span>Security analysis</span>
-          <span className="lp-preview-badge">Structured output</span>
-        </div>
-        <div className="lp-preview-result">
-          <div>
-            <strong>Integrity</strong>
-            <span className="lp-status lp-status-good">Verified</span>
-          </div>
-          <div>
-            <strong>Malware detection</strong>
-            <span className="lp-status lp-status-good">No findings</span>
-          </div>
-          <div>
-            <strong>Certificate</strong>
-            <span className="lp-status lp-status-warn">Not present</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="lp-preview-timeline">
-        <div>
-          <span>Uploaded</span>
-          <strong>12:41 UTC</strong>
-        </div>
-        <div>
-          <span>Scanned</span>
-          <strong>12:42 UTC</strong>
-        </div>
-        <div>
-          <span>Ready to verify</span>
-          <strong>12:42 UTC</strong>
-        </div>
-      </div>
-    </Card>
-  );
-}
-
-export function LandingRoutePage({ onRegister, onLogin }: Props) {
-  return (
-    <div className="lp-root">
-      <Navbar onRegister={onRegister} onLogin={onLogin} />
-
-      <main>
-        <section className="lp-hero lp-container">
-          <div className="lp-hero-copy">
-            <p className="lp-eyebrow">Software verification for technical teams</p>
-            <h1>Know what you're shipping.</h1>
-            <p className="lp-hero-text">
-              Tech Pulse helps teams inspect software artifacts, review integrity signals, and understand security findings before releases reach users or infrastructure.
-            </p>
-
-            <div className="lp-hero-actions">
-              <Button className="lp-primary-button" onClick={onRegister}>
-                Get Started
-              </Button>
-              <a className="lp-secondary-link" href="#product">
-                Explore Verification
-              </a>
-            </div>
-
-            <div className="lp-trust-strip" aria-label="Product trust indicators">
-              <span>Evidence-led</span>
-              <span>API-ready</span>
-              <span>Built for automation</span>
-              <span>Security-conscious</span>
-            </div>
-          </div>
-
-          <HeroProductPreview />
-        </section>
-
-        <section className="lp-container lp-slim-band">
-          <p>
-            Built for teams that need confidence in the software they ship, deploy, and receive from third parties.
-          </p>
-        </section>
-
-        <section className="lp-container lp-section" id="how-it-works">
-          <SectionHeader
-            eyebrow="How it works"
-            title="A disciplined workflow for release review"
-            description="Keep the process clear: upload, inspect, verify, and integrate the result into the tools your team already uses."
-          />
-          <div className="lp-steps-grid">
-            {steps.map((step) => (
-              <Card key={step.title} className="lp-step-card">
-                <span className="lp-step-index">{step.index}</span>
-                <h3>{step.title}</h3>
-                <p>{step.copy}</p>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        <section className="lp-container lp-section" id="product">
-          <SectionHeader
-            eyebrow="Product preview"
-            title="A restrained preview of the verification experience"
-            description="Useful status, structured results, and clear artifact details without theatrical visuals."
-          />
-          <div className="lp-product-layout">
-            <Card className="lp-report-card">
-              <div className="lp-report-head">
-                <div>
-                  <p className="lp-eyebrow">Artifact report</p>
-                  <h3>application-windows-x64.zip</h3>
-                </div>
-                <span className="lp-status lp-status-good">Verification ready</span>
-              </div>
-
-              <div className="lp-report-grid">
-                <div>
-                  <span>Artifact</span>
-                  <strong>application-windows-x64.zip</strong>
-                </div>
-                <div>
-                  <span>Version</span>
-                  <strong>2.1.0</strong>
-                </div>
-                <div>
-                  <span>SHA-256</span>
-                  <strong>f1b2...a9c4</strong>
-                </div>
-                <div>
-                  <span>File type</span>
-                  <strong>Zip archive</strong>
-                </div>
-              </div>
-
-              <div className="lp-report-analysis">
-                <div className="lp-report-analysis-head">
-                  <strong>Analysis results</strong>
-                  <span>Designed for evidence-based review</span>
-                </div>
-                <div className="lp-analysis-row">
-                  <span>Integrity</span>
-                  <span className="lp-status lp-status-good">Verified</span>
-                </div>
-                <div className="lp-analysis-row">
-                  <span>Malware</span>
-                  <span className="lp-status lp-status-good">No findings</span>
-                </div>
-                <div className="lp-analysis-row">
-                  <span>Signature</span>
-                  <span className="lp-status lp-status-muted">Not checked</span>
-                </div>
-                <div className="lp-analysis-row">
-                  <span>Certificate</span>
-                  <span className="lp-status lp-status-muted">Not present</span>
-                </div>
-              </div>
-            </Card>
-
-            <Card className="lp-side-stack" id="verification">
-              <SectionHeader
-                eyebrow="Verification"
-                title="Evidence over claims"
-                description="Security decisions should be based on structured findings, not marketing language."
-              />
-
-              <div className="lp-side-list">
-                <div>
-                  <strong>Artifact Intelligence</strong>
-                  <p>File metadata, hashing, format identification, and integrity context.</p>
-                </div>
-                <div>
-                  <strong>Security Analysis</strong>
-                  <p>Malware analysis, signature inspection, and certificate information.</p>
-                </div>
-                <div>
-                  <strong>Automation</strong>
-                  <p>REST API access, machine-readable results, and CI/CD-friendly workflows.</p>
-                </div>
-              </div>
-            </Card>
-          </div>
-        </section>
-
-        <section className="lp-container lp-section" id="capabilities">
-          <SectionHeader
-            eyebrow="Capabilities"
-            title="Three capabilities that matter in practice"
-            description="The page avoids a generic feature grid and instead groups capabilities into the three functions that matter most."
-          />
-          <div className="lp-capability-grid">
-            {capabilities.map((capability) => (
-              <Card key={capability.title} className="lp-capability-card">
-                <h3>{capability.title}</h3>
-                <ul>
-                  {capability.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        <section className="lp-container lp-section" id="developers">
-          <SectionHeader
-            eyebrow="Developers"
-            title="Built to fit into engineering workflows"
-            description="Use the product in a browser or wire it into release automation with a clear, testable interface."
-          />
-          <div className="lp-api-grid">
-            <Card className="lp-code-card" id="documentation">
-              <div className="lp-code-card-head">
-                <span>API preview</span>
-                <span className="lp-preview-badge">Multipart upload</span>
-              </div>
-              <pre className="lp-code-block" aria-label="API example">
-{`curl -X POST \
-  https://api.example.com/v1/software-management/upload \
-  -H "Authorization: Bearer $API_KEY" \
-  -F "files=@application-linux-x64.tar.gz" \
-  -F "files=@checksums.txt"`}
-              </pre>
-              <pre className="lp-code-block lp-code-block-muted" aria-label="API response example">
-{`{
-  "software_id": "...",
-  "version_id": "...",
-  "version": "1.0.0",
-  "artifacts": [
-    { "filename": "application-linux-x64.tar.gz", "status": "active" },
-    { "filename": "checksums.txt", "status": "active" }
-  ]
-}`}
-              </pre>
-            </Card>
-
-            <Card className="lp-usecases-card">
-              <SectionHeader
-                eyebrow="Use cases"
-                title="Practical moments where verification matters"
-              />
-              <div className="lp-usecase-list">
-                {useCases.map((item) => (
-                  <div key={item}>
-                    <span className="lp-step-index lp-step-index-small">{item.slice(0, 2)}</span>
-                    <p>{item}</p>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          </div>
-        </section>
-
-        <section className="lp-container lp-section">
-          <SectionHeader
-            eyebrow="Security"
-            title="Evidence first, always"
-            description="The point is not to promise perfect safety. The point is to make software review faster, clearer, and easier to automate."
-          />
-          <div className="lp-security-grid">
-            <Card>
-              <strong>Calm confidence</strong>
-              <p>Restrained visuals, clear typography, and a layout that reads like infrastructure software, not consumer hype.</p>
-            </Card>
-            <Card>
-              <strong>Built for teams</strong>
-              <p>Designed for developers, security engineers, and DevSecOps workflows that need repeatable verification steps.</p>
-            </Card>
-            <Card>
-              <strong>Honest boundaries</strong>
-              <p>No fabricated detection rates, no fake customer logos, and no implied guarantees the product does not make.</p>
-            </Card>
-          </div>
-        </section>
-
-        <section className="lp-container lp-section">
-          <Card className="lp-final-cta">
-            <div>
-              <p className="lp-eyebrow">Get started</p>
-              <h2>Build trust into every release.</h2>
-              <p>Start verifying the artifacts your team builds, distributes, and deploys.</p>
-            </div>
-            <div className="lp-final-actions">
-              <Button className="lp-primary-button" onClick={onRegister}>
-                Get Started
-              </Button>
-              <Button className="lp-cta-secondary" variant="secondary" onClick={onLogin}>
-                Sign In
-              </Button>
-            </div>
-          </Card>
-        </section>
-      </main>
-
-      <footer className="lp-footer">
-        <div className="lp-container lp-footer-inner">
-          <div>
-            <strong>Tech Pulse</strong>
-            <p>Software verification for technical teams.</p>
-          </div>
-          <div className="lp-footer-links">
-            <a href="#product">Product</a>
-            <a href="#how-it-works">How it works</a>
-            <a href="#developers">Developers</a>
-            <a href="#documentation">Documentation</a>
-          </div>
-          <div className="lp-footer-links">
-            <span>Company</span>
-            <span>About</span>
-            <span>Contact</span>
-          </div>
-          <div className="lp-footer-links">
-            <span>Legal</span>
-            <span>Privacy</span>
-            <span>Terms</span>
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
+export function LandingRoutePage(_props: Props) {
+  useEffect(() => {
+    document.title = 'Techpulse — Software you can verify before you install it';
+    const description = 'A software marketplace with security evidence and authenticated delivery.';
+    const tags: Array<[string, string, string]> = [['name', 'description', description], ['property', 'og:title', document.title], ['property', 'og:description', description], ['name', 'twitter:card', 'summary']];
+    tags.forEach(([attribute, name, content]) => {
+      let tag = document.head.querySelector(`meta[${attribute}="${name}"]`);
+      if (!tag) { tag = document.createElement('meta'); tag.setAttribute(attribute, name); document.head.appendChild(tag); }
+      tag.setAttribute('content', content);
+    });
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!canonical) { canonical = document.createElement('link'); canonical.setAttribute('rel', 'canonical'); document.head.appendChild(canonical); }
+    canonical.setAttribute('href', `${window.location.origin}${ROUTE_PATHS.landing}`);
+  }, []);
+  return <div className="min-h-screen bg-admin-bg font-admin text-admin-text">
+    <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-admin-control focus:bg-admin-surface focus:px-3 focus:py-2 focus:ring-2 focus:ring-admin-primary">Skip to content</a>
+    <MarketingHeader />
+    <main id="main-content">
+      <section className="border-b border-admin-border bg-admin-surface"><div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-2 lg:items-center lg:py-24"><div><p className="text-xs font-medium uppercase tracking-wider text-admin-primary">Software marketplace</p><h1 className="mt-4 max-w-xl text-4xl font-semibold leading-10 tracking-tight text-admin-text sm:text-5xl sm:leading-tight">Software you can verify before you install it.</h1><p className="mt-6 max-w-xl text-lg leading-7 text-admin-text-secondary">Every program on Techpulse is submitted with version and package information. Listings can include security analysis evidence, and buyers purchase and download through their Techpulse account.</p><div className="mt-8 flex flex-wrap gap-3"><Link to={ROUTE_PATHS.register} className="inline-flex min-h-11 items-center rounded-admin-control bg-admin-primary px-5 text-sm font-medium text-white hover:bg-admin-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-primary focus-visible:ring-offset-2">Get started</Link><a href="#how-it-works" className="inline-flex min-h-11 items-center rounded-admin-control border border-admin-border-strong bg-admin-surface px-5 text-sm font-medium text-admin-text hover:bg-admin-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-primary focus-visible:ring-offset-2">How it works</a></div><p className="mt-4 text-sm text-admin-text-muted">Create an account to browse or submit software.</p></div><SampleReport /></div></section>
+      <section id="product" className="scroll-mt-16 border-b border-admin-border bg-admin-bg"><div className="mx-auto max-w-6xl px-6 py-16 lg:py-24"><SectionTitle eyebrow="Why Techpulse" title="Review evidence before distribution" copy="Techpulse brings software submissions, verification information, purchases, and authenticated downloads into one account-based workflow." /><div className="mt-12 grid divide-y divide-admin-border border-y border-admin-border md:grid-cols-3 md:divide-x md:divide-y-0"><article className="py-6 md:px-6 md:first:pl-0"><h3 className="text-lg font-semibold">Tested before it is listed</h3><p className="mt-3 text-sm leading-6 text-admin-text-secondary">Submissions follow the platform&apos;s verification workflow before they become available through the marketplace.</p></article><article className="py-6 md:px-6"><h3 className="text-lg font-semibold">A verdict with context</h3><p className="mt-3 text-sm leading-6 text-admin-text-secondary">Listings can include security verification information and a report instead of relying on a name alone.</p></article><article className="py-6 md:pl-6"><h3 className="text-lg font-semibold">Account-based delivery</h3><p className="mt-3 text-sm leading-6 text-admin-text-secondary">Purchases and downloads are associated with authenticated workspace access.</p></article></div></div></section>
+      <section id="how-it-works" className="scroll-mt-16 border-b border-admin-border bg-admin-surface"><div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-3 lg:py-24"><SectionTitle eyebrow="How it works" title="From submission to download" copy="The workflow keeps package information and the resulting marketplace access connected." /><div className="lg:col-span-2">{steps.map(([number, title, copy]) => <div key={number} className="grid gap-3 border-t border-admin-border py-6 sm:grid-cols-[64px_140px_1fr]"><span className="font-mono text-sm tabular-nums text-admin-text-muted">{number}</span><h3 className="text-lg font-semibold">{title}</h3><p className="text-sm leading-6 text-admin-text-secondary">{copy}</p></div>)}</div></div></section>
+      <section id="security" className="scroll-mt-16 border-b border-admin-border bg-admin-bg"><div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24"><div><SectionTitle eyebrow="Security" title="Evidence first, always" copy="A Safe verdict describes what the configured analysis observed. It is not a guarantee, so keep your own security practices in place." /><div className="mt-8 overflow-x-auto rounded-admin-panel border border-admin-border bg-admin-surface"><table className="w-full min-w-[480px] text-left text-sm"><thead className="bg-admin-surface-muted text-xs text-admin-text-secondary"><tr><th className="px-4 py-3 font-medium">Verdict</th><th className="px-4 py-3 font-medium">Meaning</th></tr></thead><tbody className="divide-y divide-admin-border"><tr><td className="px-4 py-4 font-medium text-admin-success">Safe</td><td className="px-4 py-4 text-admin-text-secondary">No flagged result according to the configured rules.</td></tr><tr><td className="px-4 py-4 font-medium text-admin-warning">Suspicious</td><td className="px-4 py-4 text-admin-text-secondary">An unusual result requires additional review.</td></tr><tr><td className="px-4 py-4 font-medium text-admin-danger">Malicious</td><td className="px-4 py-4 text-admin-text-secondary">The verification identified a harmful result.</td></tr></tbody></table></div></div><SampleReport detailed /></div></section>
+      <section id="vendors" className="scroll-mt-16 border-b border-admin-border bg-admin-surface"><div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-2 md:divide-x md:divide-admin-border lg:py-24"><article className="md:pr-10"><h2 className="text-2xl font-semibold tracking-tight">For buyers</h2><p className="mt-4 text-base leading-6 text-admin-text-secondary">Find software through the marketplace and keep purchase access tied to your account.</p><ul className="mt-6 grid gap-3 text-sm text-admin-text-secondary">{['Browse available software', 'Review listing information before buying', 'Use authenticated access for downloads'].map((item) => <li key={item} className="flex gap-3"><Check size={16} className="mt-0.5 shrink-0 text-admin-primary" />{item}</li>)}</ul><Link to={ROUTE_PATHS.register} className="mt-8 inline-flex min-h-10 items-center rounded-admin-control border border-admin-border-strong px-4 text-sm font-medium hover:bg-admin-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-primary">Create an account</Link></article><article className="md:pl-10"><h2 className="text-2xl font-semibold tracking-tight">For vendors</h2><p className="mt-4 text-base leading-6 text-admin-text-secondary">Submit software metadata and packages through the existing workspace flow.</p><ul className="mt-6 grid gap-3 text-sm text-admin-text-secondary">{['Provide software metadata', 'Upload packages through your workspace', 'Follow the verification and publication process'].map((item) => <li key={item} className="flex gap-3"><Check size={16} className="mt-0.5 shrink-0 text-admin-primary" />{item}</li>)}</ul><Link to={`${ROUTE_PATHS.register}?type=vendor`} className="mt-8 inline-flex min-h-10 items-center rounded-admin-control border border-admin-border-strong px-4 text-sm font-medium hover:bg-admin-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-primary">Create a vendor account</Link></article></div></section>
+      <section id="faq" className="scroll-mt-16 border-b border-admin-border bg-admin-bg"><div className="mx-auto max-w-3xl px-6 py-16 lg:py-24"><SectionTitle eyebrow="FAQ" title="Questions before you start" copy="A few practical answers about verification and account access." /><div className="mt-10 divide-y divide-admin-border border-y border-admin-border">{faqs.map(([question, answer]) => <details key={question} className="group py-5"><summary className="cursor-pointer list-none pr-8 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-primary">{question}</summary><p className="mt-3 max-w-2xl text-sm leading-6 text-admin-text-secondary">{answer}</p></details>)}</div></div></section>
+      <section className="border-b border-admin-border bg-admin-surface"><div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-16 sm:flex-row sm:items-center sm:justify-between lg:py-20"><div><h2 className="text-3xl font-semibold tracking-tight">Start with a listing you can inspect.</h2><p className="mt-3 text-base text-admin-text-secondary">Create an account to browse the marketplace or submit software through the workspace.</p></div><div className="flex shrink-0 flex-wrap gap-3"><Link to={ROUTE_PATHS.register} className="inline-flex min-h-11 items-center rounded-admin-control bg-admin-primary px-5 text-sm font-medium text-white hover:bg-admin-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-primary">Get started</Link><Link to={ROUTE_PATHS.login} className="inline-flex min-h-11 items-center rounded-admin-control border border-admin-border-strong px-5 text-sm font-medium hover:bg-admin-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-primary">Sign in</Link></div></div></section>
+    </main><MarketingFooter />
+  </div>;
 }

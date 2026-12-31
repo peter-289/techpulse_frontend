@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Activity, ArrowRight, BadgeCheck, Download, PackageOpen, RefreshCw, Search, ShieldAlert, Sparkles, Upload } from 'lucide-react';
+import { Activity, ArrowRight, BadgeCheck, Download, PackageOpen, RefreshCw, Search, ShieldAlert, Upload } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { downloadSoftwareVersion, useSoftwareList, useSoftwareSummary } from '../../../entities/software/api/software.queries';
 import { softwareDetailsPath } from '../../../app/router/route-paths';
@@ -25,12 +25,12 @@ function formatRelativeTime(dateValue?: string | null) {
 function DashboardHeader() {
   const navigate = useNavigate();
   return (
-    <header className="flex flex-col gap-4 rounded-2xl border border-blue-600/10 bg-white/76 backdrop-blur-xl p-6 shadow-[0_18px_42px_rgba(15,23,42,0.09)] lg:flex-row lg:items-end lg:justify-between">
+    <header className="flex flex-col gap-4 border-b border-admin-border pb-6 lg:flex-row lg:items-end lg:justify-between">
       <div className="space-y-3">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-blue-600">TechPulse</p>
+        <p className="text-xs font-medium uppercase tracking-wider text-admin-primary">Workspace</p>
         <div className="space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">TechPulse Dashboard</h1>
-          <p className="max-w-2xl text-sm text-slate-600">Manage your software, verify release health, and discover what is available to download.</p>
+          <h1 className="text-2xl font-semibold leading-8 tracking-tight text-admin-text">Dashboard</h1>
+          <p className="max-w-2xl text-sm leading-5 text-admin-text-secondary">Manage software, review release health, and access available downloads.</p>
         </div>
       </div>
       <Button onClick={() => navigate('/workspace/upload-software')}>
@@ -45,14 +45,11 @@ function QuickAction({ title, description, onClick }: { title: string; descripti
     <button
       type="button"
       onClick={onClick}
-      className="flex flex-col items-start gap-2 rounded-2xl border border-blue-600/10 bg-white/76 backdrop-blur-xl p-4 text-left transition-all duration-200 hover:border-blue-600/25 hover:bg-white hover:-translate-y-0.5 shadow-[0_8px_20px_rgba(15,23,42,0.06)]"
+      className="flex flex-col items-start gap-2 rounded-admin-panel border border-admin-border bg-admin-surface p-4 text-left transition-colors duration-150 hover:border-admin-border-strong hover:bg-admin-surface-muted"
     >
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-        <Sparkles size={16} />
-      </div>
       <div>
-        <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-        <p className="mt-1 text-xs text-slate-600">{description}</p>
+        <h3 className="text-sm font-semibold text-admin-text">{title}</h3>
+        <p className="mt-1 text-xs text-admin-text-secondary">{description}</p>
       </div>
     </button>
   );
@@ -63,7 +60,7 @@ function QuickActions() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-slate-900">Quick actions</h2>
+        <h2 className="text-lg font-semibold text-admin-text">Quick actions</h2>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
         <QuickAction title="Upload software" description="Add a new package or version." onClick={() => navigate('/workspace/upload-software')} />
@@ -74,30 +71,21 @@ function QuickActions() {
   );
 }
 
-type MetricTone = 'blue' | 'amber' | 'sky' | 'rose';
-
-function MetricCard({ label, value, helper, tone = 'blue' }: { label: string; value: string | number; helper: string; tone?: MetricTone }) {
-  const toneMap: Record<MetricTone, string> = {
-    blue: 'border-blue-500/40 bg-blue-500/5',
-    amber: 'border-amber-500/40 bg-amber-500/5',
-    sky: 'border-cyan-500/40 bg-cyan-500/5',
-    rose: 'border-rose-500/40 bg-rose-500/5',
-  };
-
+function MetricCard({ label, value, helper }: { label: string; value: string | number; helper: string }) {
   return (
-    <Card className={`border-l-4 ${toneMap[tone ?? 'blue']} p-4`}>
-      <p className="text-xs uppercase tracking-[0.14em] text-slate-500">{label}</p>
-      <p className="mt-2 text-2xl font-semibold text-slate-900">{value}</p>
-      <p className="mt-1 text-xs text-slate-500">{helper}</p>
-    </Card>
+    <div className="border-r border-admin-border p-4 last:border-r-0">
+      <p className="text-xs text-admin-text-muted">{label}</p>
+      <p className="mt-2 text-2xl font-semibold tabular-nums text-admin-text">{value}</p>
+      <p className="mt-1 text-xs text-admin-text-muted">{helper}</p>
+    </div>
   );
 }
 
-function MetricGrid({ metrics }: { metrics: Array<{ label: string; value: number; helper: string; tone: MetricTone }> }) {
+function MetricGrid({ metrics }: { metrics: Array<{ label: string; value: number; helper: string }> }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 rounded-admin-panel border border-admin-border bg-admin-surface sm:grid-cols-4">
       {metrics.map((metric) => (
-        <MetricCard key={metric.label} label={metric.label} value={formatNumber(metric.value)} helper={metric.helper} tone={metric.tone ?? 'blue'} />
+        <MetricCard key={metric.label} label={metric.label} value={formatNumber(metric.value)} helper={metric.helper} />
       ))}
     </div>
   );
@@ -105,12 +93,12 @@ function MetricGrid({ metrics }: { metrics: Array<{ label: string; value: number
 
 function EmptyState({ icon, title, description, primaryAction, secondaryAction }: { icon: ReactNode; title: string; description: string; primaryAction?: { label: string; onClick: () => void }; secondaryAction?: { label: string; onClick: () => void } }) {
   return (
-    <Card className="border-dashed border-blue-600/15 bg-white/70">
+    <Card className="border-dashed border-admin-border-strong bg-admin-surface">
       <div className="flex flex-col items-start gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-600/15 bg-blue-600/10 text-blue-600">{icon}</div>
+        <div className="text-admin-text-secondary">{icon}</div>
         <div className="space-y-1">
-          <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-          <p className="text-sm text-slate-500">{description}</p>
+          <h3 className="text-base font-semibold text-admin-text">{title}</h3>
+          <p className="text-sm text-admin-text-secondary">{description}</p>
         </div>
         {(primaryAction || secondaryAction) && (
           <div className="flex flex-wrap gap-2 pt-2">
@@ -125,11 +113,11 @@ function EmptyState({ icon, title, description, primaryAction, secondaryAction }
 
 function ErrorState({ title, description, onRetry }: { title: string; description: string; onRetry: () => void }) {
   return (
-    <Card className="border-red-500/40 bg-red-500/5">
+    <Card className="border-admin-danger bg-admin-danger-bg">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="text-base font-semibold text-red-700">{title}</h3>
-          <p className="text-sm text-slate-600">{description}</p>
+          <h3 className="text-base font-semibold text-admin-danger">{title}</h3>
+          <p className="text-sm text-admin-text-secondary">{description}</p>
         </div>
         <Button variant="secondary" onClick={onRetry}><RefreshCw size={14} /> Retry</Button>
       </div>
@@ -139,36 +127,31 @@ function ErrorState({ title, description, onRetry }: { title: string; descriptio
 
 function SoftwareCard({ software, onOpen, onDownload }: { software: Software; onOpen: () => void; onDownload: () => void }) {
   return (
-    <div className="flex h-full flex-col gap-3 rounded-2xl border border-blue-600/10 bg-white/70 p-4">
+    <div className="flex h-full flex-col gap-3 rounded-admin-panel border border-admin-border bg-admin-surface p-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600">
-            <PackageOpen size={16} />
-          </div>
-          <div>
-            <h3 className="text-base font-semibold text-slate-900">{software.name}</h3>
-            <p className="text-xs text-slate-500">{software.latest_version ? `v${software.latest_version}` : 'No version published'}</p>
-          </div>
+        <div>
+            <h3 className="text-base font-semibold text-admin-text">{software.name}</h3>
+            <p className="text-xs text-admin-text-secondary">{software.latest_version ? `v${software.latest_version}` : 'No version published'}</p>
         </div>
-        <span className={`inline-flex rounded-full border px-2 py-1 text-[10px] font-medium uppercase tracking-[0.14em] ${software.is_public ? 'border-green-600/25 bg-green-600/10 text-green-700' : 'border-blue-600/15 bg-slate-100 text-slate-600'}`}>
+        <span className={`inline-flex rounded-admin-control border px-2 py-1 text-xs font-medium ${software.is_public ? 'border-admin-success bg-admin-success-bg text-admin-success' : 'border-admin-border bg-admin-surface-muted text-admin-text-secondary'}`}>
           {software.is_public ? 'Public' : 'Private'}
         </span>
       </div>
 
-      <p className="line-clamp-2 text-sm text-slate-500">{software.description || 'No description provided.'}</p>
+      <p className="line-clamp-2 text-sm text-admin-text-secondary">{software.description || 'No description provided.'}</p>
 
-      <div className="mt-auto grid grid-cols-3 gap-2 rounded-xl border border-blue-600/10 bg-slate-50/90 p-2 text-xs text-slate-500">
+      <div className="mt-auto grid grid-cols-3 gap-2 border-y border-admin-border py-3 text-xs text-admin-text-secondary">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.14em] text-slate-900">Downloads</p>
-          <p className="mt-1 font-semibold text-slate-900">{formatNumber(Number(software.download_count || 0))}</p>
+          <p className="text-xs text-admin-text-muted">Downloads</p>
+          <p className="mt-1 font-semibold tabular-nums text-admin-text">{formatNumber(Number(software.download_count || 0))}</p>
         </div>
         <div>
-          <p className="text-[10px] uppercase tracking-[0.14em] text-slate-900">Updated</p>
-          <p className="mt-1 font-semibold text-slate-900">{formatRelativeTime(software.updated_at || software.created_at)}</p>
+          <p className="text-xs text-admin-text-muted">Updated</p>
+          <p className="mt-1 font-semibold text-admin-text">{formatRelativeTime(software.updated_at || software.created_at)}</p>
         </div>
         <div>
-          <p className="text-[10px] uppercase tracking-[0.14em] text-slate-900">Access</p>
-          <p className="mt-1 font-semibold text-slate-900">{software.viewer_has_access ? 'Allowed' : 'Restricted'}</p>
+          <p className="text-xs text-admin-text-muted">Access</p>
+          <p className="mt-1 font-semibold text-admin-text">{software.viewer_has_access ? 'Allowed' : 'Restricted'}</p>
         </div>
       </div>
 
@@ -187,7 +170,7 @@ function SoftwareSection({ software, isLoading, isError, onRetry }: { software: 
     return (
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">My software</h2>
+          <h2 className="text-lg font-semibold text-admin-text">My software</h2>
         </div>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 3 }).map((_, index) => (
@@ -216,8 +199,8 @@ function SoftwareSection({ software, isLoading, isError, onRetry }: { software: 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-slate-900">My software</h2>
-        <button type="button" onClick={() => navigate('/workspace/softwares')} className="inline-flex items-center gap-1 text-sm text-blue-600 transition-colors hover:text-blue-700">
+        <h2 className="text-lg font-semibold text-admin-text">My software</h2>
+        <button type="button" onClick={() => navigate('/workspace/softwares')} className="inline-flex items-center gap-1 text-sm text-admin-primary transition-colors hover:text-admin-primary-hover">
           View all <ArrowRight size={14} />
         </button>
       </div>
@@ -251,14 +234,12 @@ function AttentionPanel({ software }: { software: Software[] }) {
 
   if (!attentionItems.length) {
     return (
-      <Card className="border-blue-600/10 bg-white/70">
+      <Card className="border-admin-border bg-admin-surface">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-green-600/25 bg-green-600/10 text-green-700">
-            <BadgeCheck size={16} />
-          </div>
+          <BadgeCheck size={16} className="mt-1 text-admin-success" />
           <div>
-            <h3 className="text-base font-semibold text-slate-900">Nothing requires attention.</h3>
-            <p className="mt-1 text-sm text-slate-500">Your current software inventory is in a healthy state.</p>
+            <h3 className="text-base font-semibold text-admin-text">Nothing requires attention.</h3>
+            <p className="mt-1 text-sm text-admin-text-secondary">Your current software inventory is in a healthy state.</p>
           </div>
         </div>
       </Card>
@@ -266,16 +247,16 @@ function AttentionPanel({ software }: { software: Software[] }) {
   }
 
   return (
-    <Card className="border-blue-600/10 bg-white/70">
+    <Card className="border-admin-border bg-admin-surface">
       <div className="flex items-center gap-2">
-        <ShieldAlert size={16} className="text-amber-600" />
-        <h3 className="text-lg font-semibold text-slate-900">Attention</h3>
+        <ShieldAlert size={16} className="text-admin-warning" />
+        <h3 className="text-lg font-semibold text-admin-text">Attention</h3>
       </div>
       <div className="mt-4 space-y-3">
         {attentionItems.map((item) => (
-          <div key={item.id} className="rounded-xl border border-blue-600/10 bg-slate-50/90 p-3">
-            <p className="text-sm font-medium text-slate-900">{item.title}</p>
-            <p className="mt-1 text-xs text-slate-500">{item.description}</p>
+          <div key={item.id} className="border-t border-admin-border py-3 first:border-t-0">
+            <p className="text-sm font-medium text-admin-text">{item.title}</p>
+            <p className="mt-1 text-xs text-admin-text-secondary">{item.description}</p>
           </div>
         ))}
       </div>
@@ -302,22 +283,20 @@ function ActivityFeed({ software }: { software: Software[] }) {
   }
 
   return (
-    <Card className="border-blue-600/10 bg-white/70">
+      <Card className="border-admin-border bg-admin-surface">
       <div className="flex items-center gap-2">
-        <Activity size={16} className="text-blue-600" />
-        <h3 className="text-lg font-semibold text-slate-900">Recent activity</h3>
+        <Activity size={16} className="text-admin-primary" />
+        <h3 className="text-lg font-semibold text-admin-text">Recent activity</h3>
       </div>
       <div className="mt-4 space-y-3">
         {items.map((item) => (
-          <div key={item.id} className="flex gap-3 rounded-xl border border-blue-600/10 bg-slate-50/90 p-3">
-            <div className="mt-1 flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600/10 text-blue-600">
-              <Download size={12} />
-            </div>
+          <div key={item.id} className="flex gap-3 border-t border-admin-border py-3 first:border-t-0">
+            <Download size={14} className="mt-1 text-admin-text-muted" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-slate-900">{item.title}</p>
-              <p className="mt-1 text-xs text-slate-500">{item.description}</p>
+              <p className="text-sm font-medium text-admin-text">{item.title}</p>
+              <p className="mt-1 text-xs text-admin-text-secondary">{item.description}</p>
             </div>
-            <span className="text-[11px] text-slate-900">{formatRelativeTime(item.time)}</span>
+            <span className="text-xs text-admin-text-muted">{formatRelativeTime(item.time)}</span>
           </div>
         ))}
       </div>
@@ -332,7 +311,7 @@ function DiscoverySection({ software, isLoading, isError, onRetry }: { software:
   if (isLoading) {
     return (
       <div className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">Discover</h2>
+        <h2 className="text-lg font-semibold text-admin-text">Discover</h2>
         <div className="grid gap-3 md:grid-cols-3">
           {Array.from({ length: 3 }).map((_, index) => (
             <Card key={index} className="h-32"><Skeleton className="h-full w-full" /></Card>
@@ -359,26 +338,26 @@ function DiscoverySection({ software, isLoading, isError, onRetry }: { software:
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-slate-900">Discover</h2>
-        <button type="button" onClick={() => navigate('/workspace/discover')} className="inline-flex items-center gap-1 text-sm text-blue-600 transition-colors hover:text-blue-700">
+        <h2 className="text-lg font-semibold text-admin-text">Discover</h2>
+        <button type="button" onClick={() => navigate('/workspace/discover')} className="inline-flex items-center gap-1 text-sm text-admin-primary transition-colors hover:text-admin-primary-hover">
           Explore all <ArrowRight size={14} />
         </button>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
         {discoverItems.map((item) => (
-          <Card key={item.id} className="border-blue-600/10 bg-white/70 p-4">
+          <Card key={item.id} className="border-admin-border bg-admin-surface p-4">
             <div className="flex h-full flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="space-y-1">
-                  <h3 className="text-base font-semibold text-slate-900">{item.name}</h3>
-                  <p className="text-xs text-slate-500">{item.latest_version ? `v${item.latest_version}` : 'Version pending'}</p>
+                  <h3 className="text-base font-semibold text-admin-text">{item.name}</h3>
+                  <p className="text-xs text-admin-text-secondary">{item.latest_version ? `v${item.latest_version}` : 'Version pending'}</p>
                 </div>
-                <span className="rounded-full border border-green-600/25 bg-green-600/10 px-2 py-1 text-[10px] uppercase tracking-[0.14em] text-green-700">
+                <span className="rounded-admin-control border border-admin-success bg-admin-success-bg px-2 py-1 text-xs text-admin-success">
                   {Number(item.price_cents || 0) > 0 ? 'Priced' : 'Free'}
                 </span>
               </div>
-              <p className="line-clamp-3 text-sm text-slate-500">{item.description || 'No description provided.'}</p>
-              <div className="mt-auto flex items-center justify-between gap-2 pt-2 text-xs text-slate-500">
+              <p className="line-clamp-3 text-sm text-admin-text-secondary">{item.description || 'No description provided.'}</p>
+              <div className="mt-auto flex items-center justify-between gap-2 border-t border-admin-border pt-3 text-xs text-admin-text-secondary">
                 <span>{formatNumber(Number(item.download_count || 0))} downloads</span>
                 <Button variant="secondary" onClick={() => navigate(softwareDetailsPath(item.id), { state: { software: item } })}>Open</Button>
               </div>
@@ -396,11 +375,11 @@ export function WorkspaceOverviewPage() {
   const software = softwareQuery.data ?? [];
   const summary = summaryQuery.data ?? { total_packages: software.length, total_versions: 0, total_downloads: 0, published_versions: 0 };
 
-  const metrics: Array<{ label: string; value: number; helper: string; tone: 'blue' | 'amber' | 'sky' | 'rose' }> = [
-    { label: 'Software', value: Number(summary.total_packages ?? software.length), helper: 'Packages in your inventory', tone: 'blue' },
-    { label: 'Versions', value: Number(summary.total_versions ?? software.filter((item) => item.latest_version).length), helper: 'Published version entries', tone: 'amber' },
-    { label: 'Downloads', value: Number(summary.total_downloads ?? software.reduce((sum, item) => sum + Number(item.download_count || 0), 0)), helper: 'Total recorded downloads', tone: 'sky' },
-    { label: 'Public', value: software.filter((item) => item.is_public).length, helper: 'Visible in discovery', tone: 'rose' },
+  const metrics: Array<{ label: string; value: number; helper: string }> = [
+    { label: 'Software', value: Number(summary.total_packages ?? software.length), helper: 'Packages in your inventory' },
+    { label: 'Versions', value: Number(summary.total_versions ?? software.filter((item) => item.latest_version).length), helper: 'Published version entries' },
+    { label: 'Downloads', value: Number(summary.total_downloads ?? software.reduce((sum, item) => sum + Number(item.download_count || 0), 0)), helper: 'Total recorded downloads' },
+    { label: 'Public', value: software.filter((item) => item.is_public).length, helper: 'Visible in discovery' },
   ];
 
   const isLoading = softwareQuery.isLoading || summaryQuery.isLoading;

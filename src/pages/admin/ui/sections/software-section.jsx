@@ -20,7 +20,7 @@ export default function SoftwareSection({
 }) {
   return (
     <section className="adm-panel">
-      <div className="adm-section-head"><h2>Software Management</h2></div>
+      <div className="adm-section-head"><div><p className="adm-eyebrow">Marketplace</p><h2>Software review queue</h2><p className="m-0 text-sm text-admin-text-secondary">Review listing status and take controlled lifecycle actions.</p></div></div>
 
       {selectedSoftwareIds.size > 0 && (
         <div className="adm-bulk-bar">
@@ -71,8 +71,8 @@ export default function SoftwareSection({
                 <td>{s.downloads}</td>
                 <td>
                   <div className="adm-actions">
-                    <button type="button" onClick={() => updateSoftware(s.id, 'Approved')}>Approve</button>
-                    <button type="button" onClick={() => updateSoftware(s.id, 'Suspended')}>Suspend</button>
+                    <button type="button" onClick={() => setConfirm({ title: 'Approve software', message: `Approve ${s.name} ${s.version}?`, action: () => updateSoftware(s.id, 'Approved') })}>Approve</button>
+                    <button type="button" onClick={() => setConfirm({ title: 'Suspend software', message: `Suspend ${s.name} ${s.version}?`, action: () => updateSoftware(s.id, 'Suspended') })}>Suspend</button>
                     <button
                       type="button"
                       onClick={() => {
@@ -92,7 +92,7 @@ export default function SoftwareSection({
                           setFeedback({ variant: 'warning', title: 'Limited privilege', message: 'Reject/Archive actions require super admin privilege.' });
                           return;
                         }
-                        updateSoftware(s.id, 'Archived');
+                        setConfirm({ title: 'Archive software', message: `Archive ${s.name} ${s.version}?`, action: () => updateSoftware(s.id, 'Archived') });
                       }}
                     >
                       Archive

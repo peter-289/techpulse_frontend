@@ -30,7 +30,7 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--lp-primary);
+  color: var(--admin-primary);
 }
 
 .sec-title {
@@ -38,7 +38,7 @@
   font-size: clamp(1.45rem, 1.2rem + 1vw, 1.75rem);
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--lp-text);
+  color: var(--admin-text);
 }
 
 .sec-desc {
@@ -46,7 +46,7 @@
   max-width: 64ch;
   font-size: 14px;
   line-height: 1.65;
-  color: var(--lp-muted);
+  color: var(--admin-text-secondary);
 }
 
 .sec-actions {
@@ -75,13 +75,13 @@
   font-size: 15px;
   font-weight: 650;
   letter-spacing: -0.01em;
-  color: var(--lp-text);
+  color: var(--admin-text);
 }
 
 .sec-card-sub {
   margin: 4px 0 0;
   font-size: 12.5px;
-  color: var(--lp-muted);
+  color: var(--admin-text-muted);
 }
 
 .sec-card-actions {
@@ -125,21 +125,18 @@
 
 /* --- Stat cards ----------------------------------------------------------- */
 
-.sec-stat {
-  padding: 18px;
-  border-left: 3px solid var(--lp-primary);
-}
+.sec-stat { padding: 16px; border-left: 0; }
 
 .sec-stat.tone-success {
-  border-left-color: var(--lp-success);
+  border-left-color: var(--admin-success);
 }
 
 .sec-stat.tone-warning {
-  border-left-color: var(--lp-warning);
+  border-left-color: var(--admin-warning);
 }
 
 .sec-stat.tone-danger {
-  border-left-color: var(--lp-danger);
+  border-left-color: var(--admin-danger);
 }
 
 .sec-stat-label {
@@ -148,22 +145,22 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--lp-muted);
+  color: var(--admin-text-secondary);
 }
 
 .sec-stat-value {
   margin: 10px 0 0;
-  font-size: 30px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.1;
-  color: var(--lp-text);
+  color: var(--admin-text);
 }
 
 .sec-stat-helper {
   margin: 6px 0 0;
   font-size: 12.5px;
-  color: var(--lp-muted);
+  color: var(--admin-text-muted);
 }
 
 /* --- Tables --------------------------------------------------------------- */
@@ -188,15 +185,15 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--lp-muted);
-  border-bottom: 1px solid var(--lp-border);
+  color: var(--admin-text-secondary);
+  border-bottom: 1px solid var(--admin-border);
   white-space: nowrap;
 }
 
 .sec-table td {
   padding: 12px;
-  color: var(--lp-text);
-  border-bottom: 1px solid var(--lp-border);
+  color: var(--admin-text);
+  border-bottom: 1px solid var(--admin-border);
   vertical-align: middle;
 }
 
@@ -209,11 +206,11 @@
 }
 
 .sec-table tbody tr:hover {
-  background: color-mix(in srgb, var(--lp-primary) 5%, transparent);
+  background: color-mix(in srgb, var(--admin-primary) 5%, transparent);
 }
 
 .sec-table .muted {
-  color: var(--lp-muted);
+  color: var(--admin-text-muted);
 }
 
 .sec-mono {
@@ -230,9 +227,249 @@
 }
 
 .sec-pills button.is-active {
-  background: color-mix(in srgb, var(--lp-primary) 14%, transparent);
-  border-color: color-mix(in srgb, var(--lp-primary) 28%, transparent);
-  color: var(--lp-primary);
+  background: color-mix(in srgb, var(--admin-primary) 14%, transparent);
+  border-color: color-mix(in srgb, var(--admin-primary) 28%, transparent);
+  color: var(--admin-primary);
+}
+
+/* Count badge inside a filter chip (security centre buckets). */
+.sec-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sec-chip-count {
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--admin-surface-muted);
+  color: var(--admin-text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sec-pills button.is-active .sec-chip-count {
+  background: color-mix(in srgb, var(--admin-primary) 18%, transparent);
+  color: var(--admin-primary);
+}
+
+/* --- Scan records list (security centre) ---------------------------------- */
+
+.sec-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.sec-list-head {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) auto auto auto;
+  gap: 12px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--admin-border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-text-secondary);
+}
+
+.sec-list-head span:last-child {
+  text-align: right;
+}
+
+.sec-row {
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.sec-row:last-child {
+  border-bottom: 0;
+}
+
+.sec-row-main {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) auto auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+}
+
+.sec-row-main > * {
+  min-width: 0;
+}
+
+.sec-row-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--admin-text);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sec-row-file > svg {
+  flex: none;
+  color: var(--admin-text-muted);
+  transition: transform var(--dur-fast) var(--ease-standard);
+}
+
+.sec-row-file > svg.is-open {
+  transform: rotate(180deg);
+}
+
+.sec-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sec-cell {
+  display: grid;
+  gap: 2px;
+}
+
+.sec-cell-name {
+  font-size: 13.5px;
+  color: var(--admin-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sec-cell-muted {
+  font-size: 12.5px;
+  color: var(--admin-text-muted);
+}
+
+.sec-row-action {
+  text-align: right;
+}
+
+.sec-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--admin-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sec-next:hover {
+  color: var(--admin-primary-hover);
+  text-decoration: underline;
+}
+
+.sec-row-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  padding: 4px 0 16px 26px;
+}
+
+.sec-detail {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sec-detail-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-text-secondary);
+}
+
+.sec-detail-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--admin-text);
+}
+
+.sec-detail-value code {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.sec-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--admin-border);
+  border-radius: 4px;
+  background: var(--admin-surface);
+  color: var(--admin-text-secondary);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+}
+
+.sec-copy:hover {
+  color: var(--admin-primary);
+  border-color: var(--admin-border-strong);
+}
+
+@media (max-width: 1100px) {
+  .sec-row-details {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  /* Stacked rows: the header row goes away and every cell announces itself. */
+  .sec-list-head {
+    display: none;
+  }
+
+  .sec-row-main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .sec-row-main > [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--admin-text-secondary);
+  }
+
+  .sec-row-file {
+    align-items: flex-start;
+  }
+
+  .sec-row-action {
+    text-align: left;
+  }
+
+  .sec-row-details {
+    padding-left: 0;
+  }
 }
 
 .sec-note {
@@ -240,29 +477,29 @@
   align-items: flex-start;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid color-mix(in srgb, var(--lp-primary) 22%, transparent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--lp-primary) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--admin-primary) 22%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--admin-primary) 7%, transparent);
   font-size: 13px;
   line-height: 1.6;
-  color: var(--lp-muted);
+  color: var(--admin-text-secondary);
 }
 
 .sec-note > svg {
   flex: none;
   margin-top: 2px;
-  color: var(--lp-primary);
+  color: var(--admin-primary);
 }
 
 .sec-note strong {
-  color: var(--lp-text);
+  color: var(--admin-text);
 }
 
 .sec-empty {
   padding: 44px 20px;
   text-align: center;
   font-size: 13.5px;
-  color: var(--lp-muted);
+  color: var(--admin-text-secondary);
 }
 
 /* --- Timeline ------------------------------------------------------------- */
@@ -277,7 +514,7 @@
   grid-template-columns: 30px minmax(0, 1fr);
   gap: 12px;
   padding: 14px 0;
-  border-bottom: 1px solid var(--lp-border);
+  border-bottom: 1px solid var(--admin-border);
 }
 
 .sec-timeline-item:last-child {
@@ -294,32 +531,32 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--lp-primary) 12%, transparent);
-  color: var(--lp-primary);
+  border-radius: 50%;
+  background: var(--admin-info-bg);
+  color: var(--admin-info);
 }
 
 .sec-timeline-dot.success {
-  background: color-mix(in srgb, var(--lp-success) 14%, transparent);
-  color: var(--lp-success);
+  background: var(--admin-success-bg);
+  color: var(--admin-success);
 }
 
 .sec-timeline-dot.warning {
-  background: color-mix(in srgb, var(--lp-warning) 14%, transparent);
-  color: var(--lp-warning);
+  background: var(--admin-warning-bg);
+  color: var(--admin-warning);
 }
 
 .sec-timeline-title {
   margin: 0;
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--lp-text);
+  color: var(--admin-text);
 }
 
 .sec-timeline-meta {
   margin: 3px 0 0;
   font-size: 12.5px;
-  color: var(--lp-muted);
+  color: var(--admin-text-secondary);
 }
 
 /* --- Bars (analytics) ----------------------------------------------------- */
@@ -335,9 +572,8 @@
 .sec-bar {
   flex: 1 1 0;
   min-width: 0;
-  border-radius: 6px 6px 3px 3px;
-  background: linear-gradient(180deg, #60a5fa, var(--lp-primary));
-  box-shadow: 0 8px 18px -12px rgba(37, 99, 235, 0.8);
+  border-radius: 4px 4px 0 0;
+  background: var(--admin-primary);
   min-height: 8px;
 }
 
@@ -352,7 +588,7 @@
   min-width: 0;
   text-align: center;
   font-size: 10.5px;
-  color: var(--lp-muted);
+  color: var(--admin-text-secondary);
   overflow: hidden;
 }
 
@@ -372,12 +608,39 @@
 .sec-field > .sec-field-label {
   font-size: 13px;
   font-weight: 600;
-  color: var(--lp-text);
+  color: var(--admin-text);
+}
+
+.sec-field input:not([type='checkbox']),
+.sec-field select,
+.sec-field textarea,
+.version-upload-field input,
+.version-upload-field select,
+.version-upload-field textarea {
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid var(--admin-border-strong);
+  border-radius: 4px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  font: inherit;
+}
+
+.sec-field input:focus-visible,
+.sec-field select:focus-visible,
+.sec-field textarea:focus-visible,
+.version-upload-field input:focus-visible,
+.version-upload-field select:focus-visible,
+.version-upload-field textarea:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--admin-primary) 40%, transparent);
+  outline-offset: 2px;
+  border-color: var(--admin-primary);
 }
 
 .sec-hint {
   font-size: 12.5px;
-  color: var(--lp-muted);
+  color: var(--admin-text-secondary);
 }
 
 .sec-form-grid {
@@ -396,18 +659,18 @@
   display: inline-flex;
   gap: 4px;
   padding: 4px;
-  border: 1px solid var(--lp-border);
-  border-radius: 12px;
-  background: var(--lp-field);
+  border: 1px solid var(--admin-border);
+  border-radius: 4px;
+  background: var(--admin-surface);
 }
 
 .sec-seg button {
   min-height: 38px;
   padding: 0 18px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 4px;
   background: transparent;
-  color: var(--lp-muted);
+  color: var(--admin-text-secondary);
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 600;
@@ -418,9 +681,9 @@
 }
 
 .sec-seg button.is-active {
-  background: color-mix(in srgb, var(--lp-primary) 14%, transparent);
-  border-color: color-mix(in srgb, var(--lp-primary) 26%, transparent);
-  color: var(--lp-primary);
+  background: color-mix(in srgb, var(--admin-primary) 14%, transparent);
+  border-color: color-mix(in srgb, var(--admin-primary) 26%, transparent);
+  color: var(--admin-primary);
 }
 
 .sec-check {
@@ -428,7 +691,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px 0;
-  border-bottom: 1px solid var(--lp-border);
+  border-bottom: 1px solid var(--admin-border);
 }
 
 .sec-check:last-of-type {
@@ -439,7 +702,7 @@
   width: 16px;
   height: 16px;
   margin-top: 2px;
-  accent-color: var(--lp-primary);
+  accent-color: var(--admin-primary);
 }
 
 .sec-check-label {
@@ -450,5 +713,5 @@
 .sec-check-label span {
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--lp-text);
+  color: var(--admin-text);
 }

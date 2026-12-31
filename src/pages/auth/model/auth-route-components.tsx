@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { httpClient as authApi } from '@/shared/api/http-client';
 import { useSessionStore } from '../../../processes/auth/model/session-store';
@@ -58,7 +59,15 @@ export function EmailVerificationRoute() {
 export function LoginRoute() {
   const navigate = useNavigate();
   const location = useLocation();
+  const isLoggedIn = useSessionStore((s) => s.isLoggedIn);
+  const isHydrated = useSessionStore((s) => s.isHydrated);
   const setSession = useSessionStore((s) => s.setSession);
+
+  useEffect(() => {
+    if (!isHydrated || !isLoggedIn) return;
+    const profile = useSessionStore.getState().user;
+    navigate(String(profile?.role || '').toLowerCase() === 'admin' ? ROUTE_PATHS.admin : ROUTE_PATHS.workspaceOverview, { replace: true });
+  }, [isHydrated, isLoggedIn, navigate]);
 
   const onLogin = async () => {
     try {

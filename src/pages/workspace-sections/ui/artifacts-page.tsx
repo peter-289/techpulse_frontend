@@ -2,7 +2,10 @@ import { Boxes } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ROUTE_PATHS } from '@/app/router/route-paths';
 import { useArtifacts } from '@/entities/artifact/api/artifact.queries';
-import { classifyScanStatus } from '@/entities/security/model/security.schema';
+import {
+  SECURITY_DISPLAY_META,
+  type SecurityDisplayState,
+} from '@/entities/security/model/security.schema';
 import { Badge } from '@/shared/ui/badge/badge';
 import { EmptyState, ErrorState, LoadingState, DataTable } from '@/shared/ui';
 import {
@@ -13,18 +16,15 @@ import {
   StatGrid,
 } from './section-page';
 
-function scanState(value: string) {
-  switch (classifyScanStatus(value)) {
-    case 'clean':
-      return { label: 'Verified', variant: 'success' as const };
-    case 'pending':
-      return { label: 'Scanning', variant: 'warning' as const };
-    case 'threat':
-      return { label: 'Blocked', variant: 'danger' as const };
-    default:
-      return { label: 'Unknown', variant: 'default' as const };
-  }
-}
+/** The explorer's stat cards group the server-decided states. */
+const VERIFIED_STATES: ReadonlySet<SecurityDisplayState> = new Set([
+  'passed',
+  'published',
+]);
+const SCANNING_STATES: ReadonlySet<SecurityDisplayState> = new Set([
+  'waiting',
+  'scanning',
+]);
 
 function formatSize(bytes: number | null) {
   if (bytes == null) return '—';
@@ -45,14 +45,12 @@ export function ArtifactsPage() {
 
   const counts = artifacts.reduce(
     (acc, item) => {
-      const label = scanState(item.scanStatus).label as 'Verified' | 'Scanning' | 'Blocked' | 'Unknown';
-      acc[label] += 1;
+      if (VERIFIED_STATES.has(item.displayState)) acc.Verified += 1;
+      else if (SCANNING_STATES.has(item.displayState)) acc.Scanning += 1;
+      else acc.Blocked += 1;
       return acc;
     },
-    { Verified: 0, Scanning: 0, Blocked: 0, Unknown: 0 } as Record<
-      'Verified' | 'Scanning' | 'Blocked' | 'Unknown',
-      number
-    >,
+    { Verified: 0, Scanning: 0, Blocked: 0 },
   );
 
   return (
@@ -65,15 +63,16 @@ export function ArtifactsPage() {
 
       <StatGrid>
         <StatCard label="Artifacts" value={artifacts.length} helper="Across all versions" />
-        <StatCard label="Verified" value={counts.Verified} helper="Integrity checksum passed" tone="success" />
+        <StatCard label="Verified" value={counts.Verified} helper="Passed or published" tone="success" />
         <StatCard label="Scanning" value={counts.Scanning} helper="Queued for analysis" tone="warning" />
         <StatCard label="Blocked" value={counts.Blocked} helper="Held by the security layer" tone="danger" />
       </StatGrid>
 
       <SectionNote icon={<Boxes size={16} />}>
         <p>
-          <strong>How artifacts work.</strong> Each upload is unpacked, hashed and scanned before it
-          can be distributed. Files never reach subscribers while their scan is pending. See the{' '}
+          <strong>How artifacts work.</strong> Each upload is hashed and scanned
+          before it can be distributed. Files never reach subscribers while
+          their scan is pending. See the{' '}
           <Link to={ROUTE_PATHS.workspaceSecurity}>Security Center</Link> for the full breakdown.
         </p>
       </SectionNote>
@@ -108,8 +107,8 @@ export function ArtifactsPage() {
                 key: 'scan',
                 header: 'Scan',
                 render: (row) => {
-                  const state = scanState(row.scanStatus);
-                  return <Badge variant={state.variant}>{state.label}</Badge>;
+                  const meta = SECURITY_DISPLAY_META[row.displayState];
+                  return <Badge variant={meta.tone}>{meta.label}</Badge>;
                 },
               },
             ]}

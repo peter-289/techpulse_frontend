@@ -4,6 +4,45 @@
 @plugin "@tailwindcss/typography";
 @source "../../**/*.{ts,tsx,jsx}";
 
+.bg-grid {
+  background-image:
+    linear-gradient(to right, var(--admin-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--admin-border) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
+  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
+}
+
+/* Admin SaaS theme tokens. Tailwind v4 utilities are generated from these
+   semantic names; admin components should not reference raw color values. */
+@theme {
+  --color-admin-bg: var(--admin-bg);
+  --color-admin-surface: var(--admin-surface);
+  --color-admin-surface-muted: var(--admin-surface-muted);
+  --color-admin-border: var(--admin-border);
+  --color-admin-border-strong: var(--admin-border-strong);
+  --color-admin-text: var(--admin-text);
+  --color-admin-text-secondary: var(--admin-text-secondary);
+  --color-admin-text-muted: var(--admin-text-muted);
+  --color-admin-primary: var(--admin-primary);
+  --color-admin-primary-hover: var(--admin-primary-hover);
+  --color-admin-primary-soft: var(--admin-primary-soft);
+  --color-admin-success: var(--admin-success);
+  --color-admin-success-bg: var(--admin-success-bg);
+  --color-admin-warning: var(--admin-warning);
+  --color-admin-warning-bg: var(--admin-warning-bg);
+  --color-admin-danger: var(--admin-danger);
+  --color-admin-danger-bg: var(--admin-danger-bg);
+  --color-admin-info: var(--admin-info);
+  --color-admin-info-bg: var(--admin-info-bg);
+  --color-admin-neutral: var(--admin-neutral);
+  --color-admin-neutral-bg: var(--admin-neutral-bg);
+  --font-admin: Inter, ui-sans-serif, system-ui, sans-serif;
+  --radius-admin-control: 4px;
+  --radius-admin-panel: 6px;
+  --z-admin-toast: 60;
+}
+
 /* ---------------------------------------------------------------------------
    TechPulse design tokens — single source of truth.
    The visual language is defined by the landing page (see src/LandingPage.css).
@@ -12,6 +51,29 @@
    ------------------------------------------------------------------------- */
 
 :root {
+  /* --- Admin console semantic palette -------------------------------- */
+  --admin-bg: #f8fafc;
+  --admin-surface: #ffffff;
+  --admin-surface-muted: #f1f5f9;
+  --admin-border: #e2e8f0;
+  --admin-border-strong: #cbd5e1;
+  --admin-text: #0f172a;
+  --admin-text-secondary: #475569;
+  --admin-text-muted: #64748b;
+  --admin-primary: #4f46e5;
+  --admin-primary-hover: #4338ca;
+  --admin-primary-soft: #eef2ff;
+  --admin-success: #15803d;
+  --admin-success-bg: #dcfce7;
+  --admin-warning: #b45309;
+  --admin-warning-bg: #fef3c7;
+  --admin-danger: #b91c1c;
+  --admin-danger-bg: #fee2e2;
+  --admin-info: #1d4ed8;
+  --admin-info-bg: #dbeafe;
+  --admin-neutral: #475569;
+  --admin-neutral-bg: #f1f5f9;
+
   /* --- Landing palette (canonical) ------------------------------------- */
   --lp-bg: #eef3fb;
   --lp-canvas: #f8fbff;
@@ -312,32 +374,30 @@ input[type="number"],
 input[type="url"],
 textarea,
 select {
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(37, 99, 235, 0.16);
-  background: var(--lp-field);
-  color: var(--lp-text);
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: var(--radius-admin-control);
+  border: 1px solid var(--admin-border-strong);
+  background: var(--admin-surface);
+  color: var(--admin-text);
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 14px;
   outline: none;
-  box-shadow: var(--shadow-sm);
-  transition:
-    box-shadow var(--dur-fast) var(--ease-standard),
-    border-color var(--dur-fast) var(--ease-standard),
-    background-color var(--dur-fast) var(--ease-standard);
+  box-shadow: none;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--lp-placeholder);
+  color: var(--admin-text-muted);
 }
 
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: var(--lp-primary);
-  background: var(--lp-surface-strong);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  border-color: var(--admin-primary);
+  background: var(--admin-surface);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--admin-primary) 40%, transparent);
 }
 
 input:disabled,
@@ -348,37 +408,32 @@ select:disabled {
 }
 
 .tp-field {
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(37, 99, 235, 0.16);
-  background: var(--lp-field);
-  color: var(--lp-text);
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: var(--radius-admin-control);
+  border: 1px solid var(--admin-border-strong);
+  background: var(--admin-surface);
+  color: var(--admin-text);
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 14px;
   outline: none;
-  box-shadow: var(--shadow-sm);
-  transition:
-    box-shadow var(--dur-fast) var(--ease-standard),
-    border-color var(--dur-fast) var(--ease-standard),
-    background-color var(--dur-fast) var(--ease-standard);
+  box-shadow: none;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 
 .tp-field:focus {
-  border-color: var(--lp-primary);
-  background: var(--lp-surface-strong);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  border-color: var(--admin-primary);
+  background: var(--admin-surface);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--admin-primary) 40%, transparent);
 }
 
 /* --- Surface primitive --------------------------------------------------- */
 .tp-panel,
 .tp-card {
-  border-radius: var(--radius-lg);
-  background: var(--lp-surface);
+  border-radius: 6px;
+  background: var(--admin-surface);
   padding: 24px;
-  border: 1px solid var(--lp-border);
-  box-shadow: var(--lp-shadow-sm);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--admin-border);
 }
 
 .tp-panel h1,
@@ -386,7 +441,7 @@ select:disabled {
 .tp-panel h3,
 .tp-card h1,
 .tp-card h2 {
-  color: var(--lp-text);
+  color: var(--admin-text);
 }
 
 /* --- Small helpers ------------------------------------------------------- */
@@ -402,6 +457,28 @@ select:disabled {
    ------------------------------------------------------------------------ */
 [data-theme='dark'] {
   color-scheme: dark;
+
+  --admin-bg: #111827;
+  --admin-surface: #1f2937;
+  --admin-surface-muted: #273548;
+  --admin-border: #374151;
+  --admin-border-strong: #4b5563;
+  --admin-text: #f8fafc;
+  --admin-text-secondary: #cbd5e1;
+  --admin-text-muted: #94a3b8;
+  --admin-primary: #818cf8;
+  --admin-primary-hover: #a5b4fc;
+  --admin-primary-soft: #312e81;
+  --admin-success: #86efac;
+  --admin-success-bg: #14532d;
+  --admin-warning: #fcd34d;
+  --admin-warning-bg: #713f12;
+  --admin-danger: #fca5a5;
+  --admin-danger-bg: #7f1d1d;
+  --admin-info: #93c5fd;
+  --admin-info-bg: #1e3a8a;
+  --admin-neutral: #cbd5e1;
+  --admin-neutral-bg: #334155;
 
   /* Landing palette (canonical) */
   --lp-bg: #0b1220;

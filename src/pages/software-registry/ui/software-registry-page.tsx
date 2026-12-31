@@ -100,12 +100,12 @@ export function SoftwareRegistryPage({ scope = 'my-software' }: { scope?: 'my-so
             </Card>
           </div>
 
-          <Card className="grid gap-3 border-blue-600/10 bg-white/76 lg:grid-cols-[1fr,220px]">
+          <Card className="grid gap-3 rounded-admin-panel border-admin-border bg-admin-surface p-4 lg:grid-cols-[1fr,220px]">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-3 text-slate-900" size={15} />
               <Input className="pl-9" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={isDiscover ? 'Search discoverable software' : 'Search your software'} />
             </div>
-            <Select value={category} onChange={(event) => setCategory(event.target.value)}>
+            <Select className="software-category-select" value={category} onChange={(event) => setCategory(event.target.value)}>
               {categories.map((item) => (
                 <option key={item} value={item}>{item === 'all' ? 'All categories' : item}</option>
               ))}

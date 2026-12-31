@@ -47,6 +47,52 @@ const sampleAlerts = [
   },
 ];
 
+/**
+ * One record per server-decided display state, in the exact shape the
+ * security list endpoint answers with. The buckets add up: 4 needs_action,
+ * 2 in_progress, 2 passed, 8 total — the same invariant the real summary
+ * endpoint guarantees.
+ */
+function sampleScanRecords() {
+  const uploadedAt = '2026-12-20T09:00:00Z';
+  const lastActivityAt = '2026-12-28T16:30:00Z';
+  const record = (
+    index: number,
+    displayState: string,
+    bucket: string,
+    nextAction: string,
+    scanJobId: string | null,
+  ) => ({
+    artifact_id: `artifact-${index}`,
+    scan_job_id: scanJobId,
+    software_id: `pkg-${index}`,
+    software_name: `Package ${index}`,
+    version: `1.${index}.0`,
+    file_name: `package-${index}.zip`,
+    sha256: 'f'.repeat(63) + String(index),
+    size_bytes: 1024 * index,
+    display_state: displayState,
+    bucket,
+    next_action: nextAction,
+    uploaded_at: uploadedAt,
+    last_activity_at: lastActivityAt,
+    scan_completed_at:
+      displayState === 'waiting' || displayState === 'scanning'
+        ? null
+        : '2026-12-28T16:00:00Z',
+  });
+  return [
+    record(1, 'blocked', 'needs_action', 'contact_support', 'job-1'),
+    record(2, 'rejected', 'needs_action', 'upload_fixed_version', 'job-2'),
+    record(3, 'failed', 'needs_action', 'contact_support', 'job-3'),
+    record(4, 'unavailable', 'needs_action', 'contact_support', null),
+    record(5, 'waiting', 'in_progress', 'none', 'job-5'),
+    record(6, 'scanning', 'in_progress', 'none', 'job-6'),
+    record(7, 'passed', 'passed', 'none', 'job-7'),
+    record(8, 'published', 'passed', 'none', 'job-8'),
+  ];
+}
+
 const sampleAuditEvents = [
   {
     id: 'ev-1',
@@ -135,31 +181,32 @@ export const workspaceHandlers = [
       })),
     ),
   ),
-  http.get('/api/v1/security/scans', () =>
-    HttpResponse.json([
-      {
-        id: 'artifact-1',
-        software_id: 'pkg-1',
-        software_name: 'Package 1',
-        version: '1.0.0',
-        file_name: 'package-1.zip',
-        provider: 'local',
-        verdict: 'clean',
-        updated_at: now(),
-      },
-      {
-        id: 'artifact-2',
-        software_id: 'pkg-2',
-        software_name: 'Package 2',
-        version: '1.1.0',
-        file_name: 'package-2.zip',
-        provider: 'local',
-        verdict: 'malicious',
-        quarantine_reason: 'Signature detected',
-        updated_at: now(),
-      },
-    ]),
-  ),
+  http.get('/api/v1/security/scans', ({ request }) => {
+    const url = new URL(request.url);
+    const limit = Number(url.searchParams.get('limit') || 50);
+    const offset = Number(url.searchParams.get('offset') || 0);
+    const bucket = url.searchParams.get('bucket');
+    const all = sampleScanRecords();
+    const filtered = bucket ? all.filter((record) => record.bucket === bucket) : all;
+    return HttpResponse.json({
+      items: filtered.slice(offset, offset + limit),
+      total: filtered.length,
+      limit,
+      offset,
+      bucket,
+    });
+  }),
+  http.get('/api/v1/security/summary', () => {
+    const all = sampleScanRecords();
+    const count = (bucket: string) =>
+      all.filter((record) => record.bucket === bucket).length;
+    return HttpResponse.json({
+      total: all.length,
+      needs_action: count('needs_action'),
+      in_progress: count('in_progress'),
+      passed: count('passed'),
+    });
+  }),
   http.get('/api/v1/admin/users', () => HttpResponse.json(sampleUsers)),
   http.get('/api/v1/admin/alerts', () => HttpResponse.json({ count: sampleAlerts.length, items: sampleAlerts })),
   http.get('/api/v1/admin/audit-events', () => HttpResponse.json({ count: sampleAuditEvents.length, items: sampleAuditEvents })),

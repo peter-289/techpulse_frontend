@@ -4,11 +4,11 @@ import type { HTMLAttributes } from 'react';
 type Variant = 'default' | 'success' | 'warning' | 'danger' | 'info';
 
 const variantMap: Record<Variant, string> = {
-  default: 'border-blue-600/10 bg-slate-100 text-slate-600',
-  success: 'border-green-600/20 bg-green-600/10 text-green-700',
-  warning: 'border-amber-600/20 bg-amber-600/10 text-amber-700',
-  danger: 'border-red-600/20 bg-red-600/10 text-red-700',
-  info: 'border-blue-600/20 bg-blue-600/10 text-blue-700',
+  default: 'border-admin-border bg-admin-neutral-bg text-admin-neutral',
+  success: 'border-admin-success bg-admin-success-bg text-admin-success',
+  warning: 'border-admin-warning bg-admin-warning-bg text-admin-warning',
+  danger: 'border-admin-danger bg-admin-danger-bg text-admin-danger',
+  info: 'border-admin-info bg-admin-info-bg text-admin-info',
 };
 
 export function Badge({
@@ -20,7 +20,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold',
+        'inline-flex items-center gap-1 rounded-admin-control border px-2 py-0.5 text-xs font-medium',
         variantMap[variant],
         className,
       )}

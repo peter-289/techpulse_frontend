@@ -14,12 +14,12 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600" aria-hidden="true">
+      <span className="flex h-9 w-9 items-center justify-center border border-admin-border bg-admin-surface-muted text-admin-text-secondary" aria-hidden="true">
         {icon ?? <Inbox size={18} />}
       </span>
       <div>
-        <p className="text-sm font-semibold text-slate-900">{title}</p>
-        <p className="mt-1 max-w-sm text-sm text-slate-500">{message}</p>
+        <p className="text-sm font-semibold text-admin-text">{title}</p>
+        <p className="mt-1 max-w-sm text-sm text-admin-text-secondary">{message}</p>
       </div>
       {action}
     </div>

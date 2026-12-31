@@ -1,0 +1,9 @@
+import { Check } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { ROUTE_PATHS } from '@/app/router/route-paths';
+import { SampleReport } from '@/components/marketing/sample-report';
+
+export function AuthLayout({ children }: { children: ReactNode }) {
+  return <main className="min-h-screen bg-admin-bg text-admin-text"><div className="mx-auto grid min-h-screen max-w-7xl lg:grid-cols-2"><section className="flex flex-col px-6 py-8 sm:px-8 lg:px-12"><Link to={ROUTE_PATHS.landing} className="w-fit text-lg font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-primary focus-visible:ring-offset-2">Techpulse</Link><div className="mx-auto flex w-full max-w-sm flex-1 items-center py-12"><div className="w-full">{children}</div></div><p className="text-xs text-admin-text-muted">By continuing, you agree to use Techpulse according to its applicable terms. <span className="ml-1">[Legal pages: confirm]</span></p></section><aside className="relative hidden overflow-hidden border-l border-admin-border bg-admin-surface-muted p-12 lg:flex lg:flex-col lg:justify-center"><div className="bg-grid absolute inset-0" aria-hidden="true" /><div className="relative mx-auto w-full max-w-md"><SampleReport detailed /><ul className="mt-8 grid gap-4 text-sm text-admin-text-secondary"><li className="flex gap-3"><Check className="mt-0.5 shrink-0 text-admin-primary" size={16} />Every listing is analyzed through the configured verification workflow.</li><li className="flex gap-3"><Check className="mt-0.5 shrink-0 text-admin-primary" size={16} />Listings can include a verdict and risk information.</li><li className="flex gap-3"><Check className="mt-0.5 shrink-0 text-admin-primary" size={16} />Purchases and downloads use authenticated account access.</li></ul></div></aside></div></main>;
+}

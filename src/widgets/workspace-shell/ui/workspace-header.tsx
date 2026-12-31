@@ -117,9 +117,10 @@ function UserMenu() {
     <div className="wsp-popover-anchor" ref={ref}>
       <button
         type="button"
-        className="wsp-icon-btn"
+        className="wsp-icon-btn wsp-account-trigger"
         onClick={() => setOpen((value) => !value)}
         aria-label="Account menu"
+        aria-haspopup="menu"
         aria-expanded={open}
         title="Account"
       >
@@ -129,16 +130,19 @@ function UserMenu() {
       </button>
 
       {open && (
-        <div className="wsp-popover" role="region" aria-label="Account">
+        <div className="wsp-popover wsp-account-menu" role="menu" aria-label="Account menu">
           <div className="wsp-menu-header">
-            <div className="wsp-menu-header-name">{name}</div>
-            {email && <div className="wsp-menu-header-meta">{email}</div>}
+            <span className="wsp-avatar" aria-hidden="true">{initial}</span>
+            <div className="wsp-menu-header-copy">
+              <div className="wsp-menu-header-name">{name}</div>
+              {email && <div className="wsp-menu-header-meta">{email}</div>}
+            </div>
           </div>
           <div className="wsp-menu-list">
-            <Link className="wsp-menu-item" to={ROUTE_PATHS.workspaceSettings} onClick={() => setOpen(false)}>
+            <Link role="menuitem" className="wsp-menu-item" to={ROUTE_PATHS.workspaceSettings} onClick={() => setOpen(false)}>
               <Settings size={16} /> Settings
             </Link>
-            <button type="button" className="wsp-menu-item danger" onClick={() => void logout()}>
+            <button role="menuitem" type="button" className="wsp-menu-item danger" onClick={() => void logout()}>
               <LogOut size={16} /> Log out
             </button>
           </div>
