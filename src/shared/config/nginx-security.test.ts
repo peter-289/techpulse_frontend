@@ -13,4 +13,8 @@ describe('nginx proxy trust', () => {
   it('forwards the peer as X-Real-IP as well', () => {
     expect(nginxConf).toMatch(/proxy_set_header\s+X-Real-IP\s+\$remote_addr\s*;/);
   });
+
+  it('proxies /api to the compose api service', () => {
+    expect(nginxConf).toMatch(/location\s+\/api\/\s*\{[\s\S]*?proxy_pass\s+http:\/\/api:8000\s*;/);
+  });
 });
