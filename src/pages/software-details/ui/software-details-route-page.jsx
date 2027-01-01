@@ -10,8 +10,6 @@ import { VersionStatus } from '@/entities/software/model/registry-enums';
 import { errorMessageFrom, notifyToast } from '@/shared/lib/toast/toast';
 import './software-details-route-page.css';
 
-const EMPTY_NOTES = 'Add release notes or change log entries for this action.';
-
 function formatDate(value) {
   if (!value) return '-';
   try {
@@ -69,8 +67,6 @@ export default function SoftwareDetailsPage({
     currency: software?.currency || 'USD',
   });
   const [confirmText, setConfirmText] = useState('');
-  const [deleteCandidate, setDeleteCandidate] = useState('');
-  const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [feedback, setFeedback] = useState(null);
 
   useEffect(() => {
@@ -131,23 +127,6 @@ export default function SoftwareDetailsPage({
     } catch (err) {
       setFeedback({ variant: 'error', title: 'Lifecycle update failed', message: err?.message || 'Try again.' });
     }
-  };
-
-  const handleDeleteVersion = (version) => {
-    setDeleteCandidate(version);
-    setDeleteConfirmText('');
-  };
-
-  const confirmDeleteVersion = () => {
-    if (!deleteCandidate) return;
-    if (deleteConfirmText.trim() !== deleteCandidate) {
-      setFeedback({ variant: 'warning', title: 'Confirmation required', message: 'Type the version to confirm deletion.' });
-      return;
-    }
-    setVersions((prev) => prev.filter((row) => row.version !== deleteCandidate));
-    setDeleteCandidate('');
-    setDeleteConfirmText('');
-    setFeedback({ variant: 'success', title: 'Version deleted', message: `Version ${deleteCandidate} removed.` });
   };
 
   const loadVersions = async () => {
@@ -438,25 +417,6 @@ return (
               ))}
               {!resolvedVersions.length && <p className="sd-muted">No versions yet. Upload your first release.</p>}
             </div>
-            {deleteCandidate && (
-              <div className="sd-delete-confirm">
-                <p>Type <strong>{deleteCandidate}</strong> to delete this version.</p>
-                <input
-                  className="sd-input"
-                  value={deleteConfirmText}
-                  onChange={(event) => setDeleteConfirmText(event.target.value)}
-                  placeholder="Version number"
-                />
-                <div className="sd-delete-actions">
-                  <button type="button" className="tp-btn tp-btn-secondary" onClick={() => setDeleteCandidate('')}>
-                    Cancel
-                  </button>
-                  <button type="button" className="tp-btn sd-danger-btn" onClick={confirmDeleteVersion}>
-                    Delete version
-                  </button>
-                </div>
-              </div>
-            )}
           </section>
 
           <section className="sd-section">

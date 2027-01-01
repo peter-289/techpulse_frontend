@@ -50,7 +50,10 @@ export function LoginRoutePage({ onForgot, onLogin, onRegister }: Props) {
   };
 
   const markSubmitIntent = () => { submitIntentRef.current = true; };
-  const handleFormKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
+  // Enter-to-submit intent is recorded on the text inputs themselves (interactive
+  // elements) rather than on the <form>, so keyboard users keep the behaviour and
+  // no non-interactive element carries a keyboard handler.
+  const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter' && event.target instanceof HTMLInputElement) submitIntentRef.current = true;
   };
 
@@ -63,16 +66,16 @@ export function LoginRoutePage({ onForgot, onLogin, onRegister }: Props) {
       <h1 className="mt-3 text-2xl font-semibold leading-8 tracking-tight">Sign in to Techpulse</h1>
       <p className="mt-2 text-sm leading-5 text-admin-text-secondary">Welcome back. Enter your details to continue.</p>
       {notice && <div role="alert" className="mt-6 flex gap-3 rounded-admin-panel border border-admin-danger bg-admin-danger-bg p-4 text-sm text-admin-danger"><AlertCircle size={18} className="shrink-0" /><span>{notice}</span></div>}
-      <form className="mt-8 grid gap-5" onSubmit={handleSubmit} onKeyDown={handleFormKeyDown} noValidate>
+      <form className="mt-8 grid gap-5" onSubmit={handleSubmit} noValidate>
         <div>
           <label htmlFor="username" className="text-sm font-medium">Username</label>
-          <input {...usernameField} ref={(element) => { usernameField.ref(element); usernameRef.current = element; }} id="username" type="text" autoComplete="username" aria-invalid={Boolean(usernameError)} aria-describedby={usernameError ? 'username-error' : undefined} className="mt-2 h-10 w-full rounded-admin-control border border-admin-border-strong bg-admin-surface px-3 text-sm outline-none focus:border-admin-primary focus:ring-2 focus:ring-admin-primary/40" />
+          <input {...usernameField} ref={(element) => { usernameField.ref(element); usernameRef.current = element; }} id="username" type="text" autoComplete="username" aria-invalid={Boolean(usernameError)} aria-describedby={usernameError ? 'username-error' : undefined} className="mt-2 h-10 w-full rounded-admin-control border border-admin-border-strong bg-admin-surface px-3 text-sm outline-none focus:border-admin-primary focus:ring-2 focus:ring-admin-primary/40" onKeyDown={handleInputKeyDown} />
           {usernameError && <p id="username-error" className="mt-1 text-xs text-admin-danger">{usernameError}</p>}
         </div>
         <div>
           <div className="flex items-center justify-between"><label htmlFor="password" className="text-sm font-medium">Password</label><button type="button" onClick={onForgot} className="text-xs font-medium text-admin-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-primary">Forgot password?</button></div>
           <div className="relative mt-2">
-            <input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" {...form.register('password')} aria-invalid={Boolean(passwordError)} aria-describedby={passwordError ? 'password-error' : undefined} className="h-10 w-full rounded-admin-control border border-admin-border-strong bg-admin-surface px-3 pr-11 text-sm outline-none focus:border-admin-primary focus:ring-2 focus:ring-admin-primary/40" />
+            <input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" {...form.register('password')} aria-invalid={Boolean(passwordError)} aria-describedby={passwordError ? 'password-error' : undefined} className="h-10 w-full rounded-admin-control border border-admin-border-strong bg-admin-surface px-3 pr-11 text-sm outline-none focus:border-admin-primary focus:ring-2 focus:ring-admin-primary/40" onKeyDown={handleInputKeyDown} />
             <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} className="absolute right-1 top-1 grid h-8 w-8 place-items-center rounded-admin-control text-admin-text-muted hover:bg-admin-surface-muted focus-visible:outline-none focus-visible:ring-2 focus:ring-admin-primary">{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button>
           </div>
           {passwordError && <p id="password-error" className="mt-1 text-xs text-admin-danger">{passwordError}</p>}

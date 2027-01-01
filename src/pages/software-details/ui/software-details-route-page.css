@@ -214,26 +214,6 @@
   gap: 8px;
 }
 
-.sd-delete-confirm {
-  border: 1px solid #fecaca;
-  border-radius: 12px;
-  padding: 12px;
-  background: #fff7ed;
-  display: grid;
-  gap: 8px;
-}
-
-.sd-delete-confirm p {
-  margin: 0;
-  color: #7c2d12;
-}
-
-.sd-delete-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
 .sd-danger-zone h3 {
   margin: 0;
 }
