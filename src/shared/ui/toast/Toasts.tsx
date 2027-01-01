@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import { subscribeToToasts, type Toast } from '@/shared/lib/toast/toast';
 
@@ -8,19 +8,22 @@ export function Toasts() {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
-  const dismiss = (id: string) => {
+  // Stable identities so the subscription effect below runs once: recreating
+  // these per render would resubscribe on every render and restart/duplicate
+  // the auto-dismiss timers.
+  const dismiss = useCallback((id: string) => {
     clearTimeout(timers.current[id]);
     delete timers.current[id];
     setToasts((items) => items.filter((item) => item.id !== id));
-  };
+  }, []);
 
-  const schedule = (toast: Toast) => {
+  const schedule = useCallback((toast: Toast) => {
     const id = toast.id || '';
     clearTimeout(timers.current[id]);
     if ((toast.duration ?? 0) > 0) {
       timers.current[id] = setTimeout(() => dismiss(id), toast.duration);
     }
-  };
+  }, [dismiss]);
 
   useEffect(() => {
     return subscribeToToasts((toast) => {
@@ -32,7 +35,7 @@ export function Toasts() {
       });
       schedule(next);
     });
-  }, []);
+  }, [schedule]);
 
   useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
 

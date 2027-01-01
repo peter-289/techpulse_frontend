@@ -139,6 +139,37 @@ export const workspaceHandlers = [
       total_downloads: 1234,
     }),
   ),
+  // Mirrors the backend's GET /api/v1/admin/overview contract (the flat aliases
+  // and nested groups built by SecurityOverviewRepository, plus the health block
+  // the router attaches). Without this handler the dashboard's overview request
+  // fell through MSW to the network, which made the admin-dashboard tests
+  // load-sensitive.
+  http.get('/api/v1/admin/overview', () =>
+    HttpResponse.json({
+      range_days: 30,
+      users: { total: 1, active: 1, suspended: 0, admins: 1, new: 0 },
+      software_packages: 4,
+      software_versions: 9,
+      published_versions: 6,
+      artifacts: 4,
+      downloads: 1234,
+      scans: { total: 0, successful: 0, failed: 0 },
+      security_alerts: { total: 0, unacknowledged: 0 },
+      recent_activity: 0,
+      total_users: 1,
+      verified_users: 1,
+      total_packages: 4,
+      total_versions: 9,
+      total_downloads: 1234,
+      health: {
+        application: { status: 'healthy' },
+        database: { status: 'healthy' },
+        redis: { status: 'healthy' },
+        scanner: { status: 'configured' },
+        worker: { status: 'unsupported' },
+      },
+    }),
+  ),
   http.get('/api/v1/admin/software/packages', () =>
     HttpResponse.json([
       {
