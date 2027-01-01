@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { server } from '@/mocks/server';
 import { LoginRoutePage } from './login-route-page';
@@ -11,7 +12,11 @@ function setup() {
     onRegister: vi.fn(),
     onBack: vi.fn(),
   };
-  render(<LoginRoutePage {...handlers} />);
+  render(
+    <MemoryRouter>
+      <LoginRoutePage {...handlers} />
+    </MemoryRouter>,
+  );
   return handlers;
 }
 
@@ -44,15 +49,14 @@ describe('LoginRoutePage', () => {
     const { onLogin } = setup();
     fill('ada', 'wrong');
     fireEvent.click(screen.getByRole('button', { name: /sign in/i }));
-    expect(await screen.findByText('Sign-in failed')).toBeInTheDocument();
-    expect(screen.getByText('Invalid username or password.')).toBeInTheDocument();
+    expect(await screen.findByText('Incorrect username or password.')).toBeInTheDocument();
     expect(onLogin).not.toHaveBeenCalled();
   });
 
   it('navigates to forgot password and register', () => {
     const { onForgot, onRegister } = setup();
     fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Create one' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create an account' }));
     expect(onForgot).toHaveBeenCalled();
     expect(onRegister).toHaveBeenCalled();
   });

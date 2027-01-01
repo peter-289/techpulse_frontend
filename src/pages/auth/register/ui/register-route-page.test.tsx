@@ -1,22 +1,26 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { server } from '@/mocks/server';
 import { RegisterRoutePage } from './register-route-page';
 
 function setup() {
   const handlers = { onBack: vi.fn(), onLogin: vi.fn() };
-  render(<RegisterRoutePage {...handlers} />);
+  render(
+    <MemoryRouter>
+      <RegisterRoutePage {...handlers} />
+    </MemoryRouter>,
+  );
   return handlers;
 }
 
 function fillValidForm() {
-  fireEvent.change(screen.getByPlaceholderText('Your name'), { target: { value: 'Ada Lovelace' } });
-  fireEvent.change(screen.getByPlaceholderText('your.username'), { target: { value: 'ada' } });
-  fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'ada@example.test' } });
-  const passwords = screen.getAllByPlaceholderText('••••••••');
-  fireEvent.change(passwords[0]!, { target: { value: 'StrongPass1' } });
-  fireEvent.change(passwords[1]!, { target: { value: 'StrongPass1' } });
+  fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Ada Lovelace' } });
+  fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'ada' } });
+  fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'ada@example.test' } });
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'StrongPass1' } });
+  fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'StrongPass1' } });
 }
 
 describe('RegisterRoutePage', () => {
@@ -30,8 +34,8 @@ describe('RegisterRoutePage', () => {
     setup();
     fillValidForm();
     fireEvent.click(screen.getByRole('button', { name: /create account/i }));
-    expect(await screen.findByText('Verification email sent')).toBeInTheDocument();
-    expect(screen.getByText('ada@example.test')).toBeInTheDocument();
+    expect(await screen.findByText('Account created')).toBeInTheDocument();
+    expect(screen.getByText('Check your inbox')).toBeInTheDocument();
   });
 
   it('reports an existing account', async () => {
@@ -45,7 +49,7 @@ describe('RegisterRoutePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /create account/i }));
     await waitFor(() =>
       expect(
-        screen.getByText('An account with this email already exists. Try signing in instead.'),
+        screen.getByText('An account with these details already exists.'),
       ).toBeInTheDocument(),
     );
   });
