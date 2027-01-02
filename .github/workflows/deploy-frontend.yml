@@ -1,0 +1,51 @@
+
+name: Deploy TechPulse Frontend
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**'
+      - '.github/workflows/deploy-frontend.yml'
+
+  workflow_dispatch:
+
+concurrency:
+  group: techpulse-frontend-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and Deploy Frontend
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 20
+
+    steps:
+      - name: Pull latest frontend source
+        run: |
+          cd /opt/stacks/techpulse_frontend
+          git pull --ff-only origin main
+
+      - name: Build frontend Docker image
+        run: |
+          cd /opt/stacks/techpulse
+          sudo -n docker compose build frontend
+
+      - name: Deploy frontend
+        run: |
+          cd /opt/stacks/techpulse
+          sudo -n docker compose up -d --no-deps frontend
+
+      - name: Verify deployment
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS http://127.0.0.1/healthz; then
+              echo "Frontend deployment successful."
+              exit 0
+            fi
+            sleep 5
+          done
+
+          echo "Frontend deployment failed health verification."
+          exit 1

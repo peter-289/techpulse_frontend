@@ -61,6 +61,22 @@ export function getErrorDetail(error: unknown): string | undefined {
 }
 
 /**
+ * Read the stable backend error code (if any) from either a normalized ApiError
+ * or a raw Axios error. The auth pages map codes such as `expired_token` /
+ * `token_used` / `invalid_token` to distinct UI states, so the code is part of
+ * the contract the frontend relies on.
+ */
+export function getErrorCode(error: unknown): string | undefined {
+  if (error instanceof ApiError) return error.code;
+  const data = (error as { response?: { data?: unknown } })?.response?.data;
+  if (data && typeof data === 'object') {
+    const code = (data as { code?: unknown }).code;
+    if (typeof code === 'string') return code;
+  }
+  return undefined;
+}
+
+/**
  * Normalize Axios error to ApiError
  */
 export function normalizeAxiosError(error: any): ApiError {

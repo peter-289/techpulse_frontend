@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { httpClient as authApi } from '@/shared/api/http-client';
 import { useSessionStore } from '../../../processes/auth/model/session-store';
-import { ROUTE_PATHS } from '../../../app/router/route-paths';
+import { ROUTE_PATHS, readEmailToken } from '../../../app/router/route-paths';
 import { LandingRoutePage } from '../../public/landing/ui/landing-route-page';
 import { RegisterRoutePage } from '../register/ui/register-route-page';
 import { LoginRoutePage } from '../login/ui/login-route-page';
@@ -10,6 +10,30 @@ import { ForgotPasswordRoutePage } from '../forgot-password/ui/forgot-password-r
 import { CheckEmailRoutePage } from '../check-email/ui/check-email-route-page';
 import { PasswordResetRoutePage } from '../password-reset/ui/password-reset-route-page';
 import { EmailVerificationRoutePage } from '../email-verification/ui/email-verification-route-page';
+
+/**
+ * Read the emailed token from the URL fragment (`#token=...`) exactly once, then
+ * strip the fragment and any query from the address bar so the token does not
+ * linger in browser history or get copied along with the page URL.
+ *
+ * Reading is not consuming: the token is only spent when the user presses the
+ * page's action button, so a reload, a prefetcher, or a shared link cannot burn
+ * a single-use token.
+ */
+function useEmailTokenFromFragment(canonicalPath: string): string | undefined {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [token] = useState(() => readEmailToken(location.hash));
+  const stripped = useRef(false);
+  useEffect(() => {
+    if (stripped.current) return;
+    stripped.current = true;
+    if (location.hash || location.search) {
+      navigate(canonicalPath, { replace: true });
+    }
+  }, [navigate, location.hash, location.search, canonicalPath]);
+  return token;
+}
 
 export function LandingRoute() {
   const navigate = useNavigate();
@@ -33,25 +57,26 @@ export function CheckEmailRoute() {
 
 export function PasswordResetRoute() {
   const navigate = useNavigate();
-  const { token } = useParams();
+  const token = useEmailTokenFromFragment(ROUTE_PATHS.passwordReset);
   return (
     <PasswordResetRoutePage
       token={token}
       onBack={() => navigate(ROUTE_PATHS.login)}
       onSuccess={() => navigate(ROUTE_PATHS.login, { replace: true })}
+      onRequestNewLink={() => navigate(ROUTE_PATHS.forgotPassword)}
     />
   );
 }
 
 export function EmailVerificationRoute() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get('token') ?? undefined;
+  const token = useEmailTokenFromFragment(ROUTE_PATHS.emailVerification);
   return (
     <EmailVerificationRoutePage
       token={token}
       onBack={() => navigate(ROUTE_PATHS.login)}
       onLogin={() => navigate(ROUTE_PATHS.login)}
+      onRequestNewLink={() => navigate(ROUTE_PATHS.register)}
     />
   );
 }
