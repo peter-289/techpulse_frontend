@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ApiError,
+  getErrorCode,
   getErrorDetail,
   getErrorStatus,
   normalizeAxiosError,
@@ -61,6 +62,27 @@ describe('getErrorDetail', () => {
   it('returns undefined when nothing usable is present', () => {
     expect(getErrorDetail(null)).toBeUndefined();
     expect(getErrorDetail({ response: { data: {} } })).toBeUndefined();
+  });
+});
+
+describe('getErrorCode', () => {
+  it('reads the code from a normalized ApiError', () => {
+    expect(getErrorCode(new ApiError(410, 'Gone', undefined, 'expired_token'))).toBe(
+      'expired_token',
+    );
+  });
+
+  it('reads the code from a raw Axios-shaped error body', () => {
+    expect(
+      getErrorCode({ response: { data: { detail: 'x', code: 'token_used' } } }),
+    ).toBe('token_used');
+  });
+
+  it('returns undefined when there is no usable code', () => {
+    expect(getErrorCode(new ApiError(500, 'Server error'))).toBeUndefined();
+    expect(getErrorCode({ response: { data: { detail: 'no code' } } })).toBeUndefined();
+    expect(getErrorCode({ response: { data: { code: 42 } } })).toBeUndefined();
+    expect(getErrorCode(null)).toBeUndefined();
   });
 });
 

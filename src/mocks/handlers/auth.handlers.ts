@@ -16,8 +16,7 @@ export const authHandlers = [
     HttpResponse.json({ detail: 'If the e-mail is registered, you will receive a reset link.' }),
   ),
   http.post('/api/v1/auth/password-reset/confirm', () => HttpResponse.json({ detail: 'Password updated' })),
-  http.get('/api/v1/auth/email-verification', () => HttpResponse.json({ detail: 'Email verified' })),
-  http.post('/api/v1/auth/email-verification/resend', () => HttpResponse.json({ detail: 'Verification email re-sent' })),
+  http.post('/api/v1/auth/verify', () => HttpResponse.json({ message: 'Account verified' })),
   http.get('/api/v1/users/me', () => HttpResponse.json(sampleUser)),
   http.get('/api/v1/users', () =>
     HttpResponse.json([
