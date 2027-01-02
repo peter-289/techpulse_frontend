@@ -241,7 +241,42 @@ export const workspaceHandlers = [
   http.get('/api/v1/admin/users', () => HttpResponse.json(sampleUsers)),
   http.get('/api/v1/admin/alerts', () => HttpResponse.json({ count: sampleAlerts.length, items: sampleAlerts })),
   http.get('/api/v1/admin/audit-events', () => HttpResponse.json({ count: sampleAuditEvents.length, items: sampleAuditEvents })),
-  http.get('/api/v1/analytics', () => HttpResponse.json({})),
+  http.get('/api/v1/analytics', ({ request }) => {
+    const rawDays = new URL(request.url).searchParams.get('days');
+    const days = rawDays == null ? 30 : Number(rawDays);
+    if (days !== 7 && days !== 30 && days !== 90) {
+      return HttpResponse.json(
+        { detail: [{ type: 'enum', loc: ['query', 'days'], msg: 'Input should be 7, 30 or 90' }] },
+        { status: 422 },
+      );
+    }
+    const now = new Date();
+    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const series = Array.from({ length: days }, (_, index) => {
+      const day = new Date(today);
+      day.setUTCDate(day.getUTCDate() - (days - 1 - index));
+      return {
+        date: day.toISOString().slice(0, 10),
+        downloads: index === days - 1 ? 4 : index === days - 2 ? 2 : 0,
+      };
+    });
+    const downloads = series.reduce((sum, point) => sum + point.downloads, 0);
+    return HttpResponse.json({
+      range_days: days,
+      generated_at: now.toISOString(),
+      totals: {
+        downloads,
+        all_time_downloads: 128,
+        active_software: 2,
+        catalogue_size: 5,
+      },
+      series,
+      top_software: [
+        { software_id: 'pkg-1', name: 'Sonic Booster', downloads: 4 },
+        { software_id: 'pkg-2', name: 'Video Converter', downloads: 2 },
+      ],
+    });
+  }),
   http.get('/api/v1/support-chat/messages', ({ request }) => {
     const url = new URL(request.url);
     const limit = Number(url.searchParams.get('limit') || 50);

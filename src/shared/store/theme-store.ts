@@ -3,16 +3,17 @@ import { create } from 'zustand';
 export type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'tp-theme';
+const DEFAULT_THEME: Theme = 'dark';
 
 function readInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return DEFAULT_THEME;
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored === 'light' || stored === 'dark') return stored;
   } catch {
-    /* storage unavailable — fall through to the default */
+    /* storage unavailable - fall through to the default */
   }
-  return 'light';
+  return DEFAULT_THEME;
 }
 
 function applyTheme(theme: Theme) {

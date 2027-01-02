@@ -33,4 +33,8 @@ export const queryKeys = {
     all: ['support'] as const,
     messages: (limit: number) => [...queryKeys.support.all, 'messages', { limit }] as const,
   },
+  analytics: {
+    all: ['analytics'] as const,
+    report: (days: number) => [...queryKeys.analytics.all, 'report', { days }] as const,
+  },
 };

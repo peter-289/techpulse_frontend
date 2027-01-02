@@ -46,4 +46,42 @@ describe('normalizeSoftwareResponse', () => {
     expect(result).toHaveLength(1);
     expect(result[0]?.name).toBe('Beta');
   });
+
+  it('does not treat a two-item list of rows as a tuple', () => {
+    const result = normalizeSoftwareResponse([
+      { id: 1, name: 'One' },
+      { id: 2, name: 'Two' },
+    ]);
+
+    expect(result.map((item) => item.name)).toEqual(['One', 'Two']);
+    expect(result.map((item) => item.id)).toEqual(['1', '2']);
+  });
+
+  it('extracts software items from an items envelope', () => {
+    const result = normalizeSoftwareResponse({
+      items: [{ id: 7, name: 'Gamma' }],
+    });
+
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({
+      id: '7',
+      name: 'Gamma',
+      description: '',
+      owner_id: '',
+      is_public: false,
+      category: 'others',
+      price_cents: 0,
+      currency: 'USD',
+      viewer_has_access: false,
+      latest_version: null,
+      download_count: 0,
+    });
+  });
+
+  it('returns an empty list for malformed responses', () => {
+    expect(normalizeSoftwareResponse(null)).toEqual([]);
+    expect(normalizeSoftwareResponse('unexpected')).toEqual([]);
+    expect(normalizeSoftwareResponse({ items: null })).toEqual([]);
+    expect(normalizeSoftwareResponse({})).toEqual([]);
+  });
 });
