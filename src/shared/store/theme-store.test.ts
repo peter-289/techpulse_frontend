@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useThemeStore } from './theme-store';
 
 // Each test gets a fresh localStorage mock so state does not leak.
@@ -31,6 +31,24 @@ afterEach(() => {
 });
 
 describe('useThemeStore', () => {
+  it('defaults to dark when no preference is stored', async () => {
+    window.localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
+    vi.resetModules();
+    const { useThemeStore: freshStore } = await import('./theme-store');
+    expect(freshStore.getState().theme).toBe('dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+  });
+
+  it('restores a stored light preference instead of the dark default', async () => {
+    window.localStorage.setItem('tp-theme', 'light');
+    document.documentElement.removeAttribute('data-theme');
+    vi.resetModules();
+    const { useThemeStore: freshStore } = await import('./theme-store');
+    expect(freshStore.getState().theme).toBe('light');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+  });
+
   it('applies a theme to the document and persists it', () => {
     useThemeStore.getState().setTheme('dark');
     expect(useThemeStore.getState().theme).toBe('dark');

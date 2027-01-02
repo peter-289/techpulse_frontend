@@ -49,4 +49,45 @@ describe('useAuditEvents', () => {
     expect(result.current.data?.[0]).toMatchObject({ category: 'Uploads', actor: 'ada', title: 'Package uploaded — ada' });
     expect(result.current.data?.[1]).toMatchObject({ category: 'Access', actor: 'System', success: false });
   });
+
+  it('accepts a direct array response and applies row fallbacks', async () => {
+    server.use(
+      http.get('/api/v1/admin/audit-events', () =>
+        HttpResponse.json([
+          {
+            actor_user_id: 'user-7',
+            method: 'POST',
+            path: '/api/v1/software-management/pkg-1/upload',
+            created_at: '2026-01-03T10:15:00Z',
+          },
+          { id: 'e-minimal' },
+        ]),
+      ),
+    );
+
+    const { result } = renderHook(() => useAuditEvents(5), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toHaveLength(2);
+
+    const [derived, minimal] = result.current.data ?? [];
+    expect(derived).toMatchObject({
+      actor: 'user-7',
+      title: 'POST /api/v1/software-management/pkg-1/upload — user-7',
+      details: 'POST /api/v1/software-management/pkg-1/upload',
+      category: 'Uploads',
+      success: true,
+      occurredAt: '2026-01-03T10:15:00Z',
+    });
+    expect(derived?.id).toEqual(expect.any(String));
+    expect(derived?.id).not.toBe('');
+    expect(minimal).toMatchObject({
+      id: 'e-minimal',
+      title: 'Audit event',
+      actor: 'System',
+      details: '',
+      category: 'Other',
+      success: true,
+      occurredAt: '',
+    });
+  });
 });
