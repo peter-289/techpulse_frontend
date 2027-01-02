@@ -106,11 +106,8 @@ export async function installApiMocks(
     if (method === 'POST' && path === '/api/v1/auth/password-reset/confirm') {
       return json({ detail: 'Password updated' });
     }
-    if (method === 'GET' && path === '/api/v1/auth/email-verification') {
-      return json({ detail: 'Email verified' });
-    }
-    if (method === 'POST' && path === '/api/v1/auth/email-verification/resend') {
-      return json({ detail: 'Verification email re-sent' });
+    if (method === 'POST' && path === '/api/v1/auth/verify') {
+      return json({ message: 'Account verified' });
     }
     if (method === 'POST' && path === '/api/v1/users') {
       return json({ id: 'user-2', detail: 'User created' }, 201);

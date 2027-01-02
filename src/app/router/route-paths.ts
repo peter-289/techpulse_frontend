@@ -11,7 +11,7 @@ export const ROUTE_PATHS = {
   login: '/login',
   forgotPassword: '/forgot-password',
   checkEmail: '/check-email',
-  passwordReset: '/password-reset/:token',
+  passwordReset: '/password-reset',
   emailVerification: '/email-verification',
 
   workspaceOverview: '/workspace/overview',
@@ -40,11 +40,28 @@ export const ROUTE_PATHS = {
 } as const;
 
 export function passwordResetPath(token: string): string {
-  return `/password-reset/${encodeURIComponent(token)}`;
+  return `${ROUTE_PATHS.passwordReset}#token=${encodeURIComponent(token)}`;
 }
 
 export function emailVerificationPath(token?: string): string {
-  return token ? `${ROUTE_PATHS.emailVerification}?token=${encodeURIComponent(token)}` : ROUTE_PATHS.emailVerification;
+  return token
+    ? `${ROUTE_PATHS.emailVerification}#token=${encodeURIComponent(token)}`
+    : ROUTE_PATHS.emailVerification;
+}
+
+/**
+ * Read the email token from a URL fragment of the form `#token=<value>`.
+ *
+ * The emailed link carries the token in the fragment, which browsers never send
+ * to a server, so it cannot leak into access logs. The page reads it once and
+ * then strips it from the address bar. Returns undefined when the fragment is
+ * absent or carries no token.
+ */
+export function readEmailToken(hash: string): string | undefined {
+  const normalized = hash.startsWith('#') ? hash.slice(1) : hash;
+  if (!normalized) return undefined;
+  const token = new URLSearchParams(normalized).get('token');
+  return token ? token : undefined;
 }
 
 export function softwareDetailsPath(softwareId: string | number): string {

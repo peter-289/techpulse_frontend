@@ -15,29 +15,36 @@ test.describe('account recovery', () => {
 
   test('resets the password from a token link', async ({ page }) => {
     await installApiMocks(page);
-    await page.goto('/password-reset/token-123');
+    // The emailed link carries the token in the URL fragment, never the query.
+    await page.goto('/password-reset#token=token-123');
 
     await expect(page.getByRole('heading', { name: 'Choose a new password' })).toBeVisible();
     await page.fill('#new-password', 'NewPass123');
     await page.fill('#confirm-new-password', 'NewPass123');
     await page.getByRole('button', { name: 'Reset password' }).click();
 
-    await expect(page.getByText('Your password has been reset')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Password updated' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   });
 
-  test('rejects an invalid reset link', async ({ page }) => {
+  test('shows an invalid state for a reset link with no token', async ({ page }) => {
     await installApiMocks(page);
     await page.goto('/password-reset');
 
-    // Route requires a token segment; the SPA falls back to landing for unknown paths.
-    await expect(page).toHaveURL(/\/$/);
+    // The route matches without a token segment; with no token in the fragment
+    // the page renders its invalid state instead of the password form.
+    await expect(
+      page.getByText('This password reset link is missing its token.'),
+    ).toBeVisible();
   });
 
   test('verifies an email from a token link', async ({ page }) => {
     await installApiMocks(page);
-    await page.goto('/email-verification?token=verify-me');
+    // The token is read from the fragment; nothing is consumed until the user
+    // clicks, so the confirm button appears before verification happens.
+    await page.goto('/email-verification#token=verify-me');
 
-    await expect(page.getByText('Email verified')).toBeVisible();
+    await page.getByRole('button', { name: /verify email address/i }).click();
+    await expect(page.getByRole('heading', { name: 'Email verified' })).toBeVisible();
   });
 });
